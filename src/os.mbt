@@ -14,7 +14,7 @@
 
 ///|
 #owned(buffer)
-extern "c" fn uv_os_uname(buffer : Bytes) -> Int = "moonbit_uv_os_uname"
+extern "c" fn uv_os_uname(buffer : Bytes) -> Int32 = "moonbit_uv_os_uname"
 
 ///|
 struct Utsname {
@@ -81,12 +81,12 @@ pub fn os_uname() -> Utsname raise Errno {
   let release = shrink(buffer[256:512])
   let version = shrink(buffer[512:768])
   let machine = shrink(buffer[768:1024])
-  { sysname, release, version, machine }
+  { sysname, release, version, machine, }
 }
 
 ///|
 #owned(bytes, size)
-extern "c" fn uv_os_tmpdir(bytes : Bytes, size : FixedArray[Int]) -> Int = "moonbit_uv_os_tmpdir"
+extern "c" fn uv_os_tmpdir(bytes : Bytes, size : FixedArray[Int32]) -> Int32 = "moonbit_uv_os_tmpdir"
 
 ///|
 /// Retrieves the path to the system's temporary directory.
@@ -104,7 +104,7 @@ extern "c" fn uv_os_tmpdir(bytes : Bytes, size : FixedArray[Int]) -> Int = "moon
 /// ```
 pub fn os_tmpdir() -> Bytes raise Errno {
   let mut buffer = Bytes::make(64, 0)
-  let length : FixedArray[Int] = [buffer.length()]
+  let length : FixedArray[Int32] = [buffer.length()]
   let mut status = uv_os_tmpdir(buffer, length)
   if status == _ENOBUFS {
     buffer = Bytes::make(length[0] + 1, 0)
@@ -119,12 +119,12 @@ pub fn os_tmpdir() -> Bytes raise Errno {
 
 ///|
 #owned(bytes, size)
-extern "c" fn uv_exepath(bytes : Bytes, size : FixedArray[Int]) -> Int = "moonbit_uv_exepath"
+extern "c" fn uv_exepath(bytes : Bytes, size : FixedArray[Int32]) -> Int32 = "moonbit_uv_exepath"
 
 ///|
 pub fn exepath() -> Bytes raise Errno {
   let mut buffer = Bytes::make(256, 0)
-  let length : FixedArray[Int] = [buffer.length()]
+  let length : FixedArray[Int32] = [buffer.length()]
   let mut status = uv_exepath(buffer, length)
   if status == _ENOBUFS {
     buffer = Bytes::make(length[0], 0)
@@ -139,12 +139,12 @@ pub fn exepath() -> Bytes raise Errno {
 
 ///|
 #owned(bytes, size)
-extern "c" fn uv_os_homedir(bytes : Bytes, size : FixedArray[Int]) -> Int = "moonbit_uv_os_homedir"
+extern "c" fn uv_os_homedir(bytes : Bytes, size : FixedArray[Int32]) -> Int32 = "moonbit_uv_os_homedir"
 
 ///|
 pub fn os_homedir() -> Bytes raise Errno {
   let mut buffer = Bytes::make(256, 0)
-  let length : FixedArray[Int] = [buffer.length()]
+  let length : FixedArray[Int32] = [buffer.length()]
   let mut status = uv_os_homedir(buffer, length)
   if status == _ENOBUFS {
     buffer = Bytes::make(length[0], 0)
@@ -159,7 +159,7 @@ pub fn os_homedir() -> Bytes raise Errno {
 
 ///|
 #owned(path)
-extern "c" fn uv_chdir(path : Bytes) -> Int = "moonbit_uv_chdir"
+extern "c" fn uv_chdir(path : Bytes) -> Int32 = "moonbit_uv_chdir"
 
 ///|
 pub fn chdir(path : Bytes) -> Unit raise Errno {
@@ -172,7 +172,7 @@ pub fn chdir(path : Bytes) -> Unit raise Errno {
 ///|
 struct CpuInfo {
   model : Bytes
-  speed : Int
+  speed : Int32
   cpu_times : CpuTimes
 }
 
@@ -182,7 +182,7 @@ pub fn CpuInfo::model(self : CpuInfo) -> Bytes {
 }
 
 ///|
-pub fn CpuInfo::speed(self : CpuInfo) -> Int {
+pub fn CpuInfo::speed(self : CpuInfo) -> Int32 {
   self.speed
 }
 
@@ -229,14 +229,14 @@ pub fn CpuTimes::irq(self : CpuTimes) -> UInt64 {
 #owned(cpu_infos, count)
 extern "c" fn uv_cpu_info(
   cpu_infos : FixedArray[@c.Pointer[CpuInfo]],
-  count : FixedArray[Int],
-) -> Int = "moonbit_uv_cpu_info"
+  count : FixedArray[Int32],
+) -> Int32 = "moonbit_uv_cpu_info"
 
 ///|
 extern "c" fn uv_cpu_info_sizeof() -> UInt64 = "moonbit_uv_cpu_info_sizeof"
 
 ///|
-impl @sizeof.Sized for CpuInfo with size() -> @c.Size {
+impl @sizeof.Sized for CpuInfo with fn size() -> @c.Size {
   uv_cpu_info_sizeof()
 }
 
@@ -246,7 +246,7 @@ extern "c" fn uv_cpu_info_get_model(
 ) -> @c.Pointer[Byte] = "moonbit_uv_cpu_info_get_model"
 
 ///|
-extern "c" fn uv_cpu_info_get_speed(cpu_info : @c.Pointer[CpuInfo]) -> Int = "moonbit_uv_cpu_info_get_speed"
+extern "c" fn uv_cpu_info_get_speed(cpu_info : @c.Pointer[CpuInfo]) -> Int32 = "moonbit_uv_cpu_info_get_speed"
 
 ///|
 extern "c" fn uv_cpu_info_get_cpu_times_user(
@@ -274,9 +274,9 @@ extern "c" fn uv_cpu_info_get_cpu_times_irq(
 ) -> UInt64 = "moonbit_uv_cpu_info_get_cpu_times_irq"
 
 ///|
-impl @pointer.Load for CpuInfo with load(self : @c.Pointer[CpuInfo]) -> CpuInfo {
+impl @pointer.Load for CpuInfo with fn load(self : @c.Pointer[CpuInfo]) -> CpuInfo {
   let model = {
-    let buffer = @buffer.new()
+    let buffer = Buffer()
     let pointer = uv_cpu_info_get_model(self)
     for i = 0; pointer[i] != 0; i = i + 1 {
       buffer.write_byte(pointer[i])
@@ -291,11 +291,11 @@ impl @pointer.Load for CpuInfo with load(self : @c.Pointer[CpuInfo]) -> CpuInfo 
     idle: uv_cpu_info_get_cpu_times_idle(self),
     irq: uv_cpu_info_get_cpu_times_irq(self),
   }
-  { model, speed, cpu_times }
+  { model, speed, cpu_times, }
 }
 
 ///|
-extern "c" fn uv_free_cpu_info(cpu_infos : @c.Pointer[CpuInfo], count : Int) = "moonbit_uv_free_cpu_info"
+extern "c" fn uv_free_cpu_info(cpu_infos : @c.Pointer[CpuInfo], count : Int32) = "moonbit_uv_free_cpu_info"
 
 ///|
 /// Returns current CPU information.
@@ -310,7 +310,7 @@ extern "c" fn uv_free_cpu_info(cpu_infos : @c.Pointer[CpuInfo], count : Int) = "
 /// ```
 pub fn cpu_info() -> Array[CpuInfo] raise Errno {
   let uv_cpu_infos : FixedArray[@c.Pointer[CpuInfo]] = [@c.Pointer::null()]
-  let count : FixedArray[Int] = [0]
+  let count : FixedArray[Int32] = [0]
   let status = uv_cpu_info(uv_cpu_infos, count)
   if status < 0 {
     raise Errno::of_int(status)
@@ -345,12 +345,12 @@ pub struct Timeval {
 
 ///|
 #owned(name, size)
-extern "c" fn uv_os_gethostname(name : Bytes, size : Ref[Int]) -> Int = "moonbit_uv_os_gethostname"
+extern "c" fn uv_os_gethostname(name : Bytes, size : Ref[Int32]) -> Int32 = "moonbit_uv_os_gethostname"
 
 ///|
 pub fn os_gethostname() -> Bytes raise Errno {
   let mut buffer = Bytes::make(257, 0)
-  let length = Ref::new(buffer.length())
+  let length = Ref(buffer.length())
   let mut status = uv_os_gethostname(buffer, length)
   if status == _ENOBUFS {
     buffer = Bytes::make(length.val, 0)
@@ -366,11 +366,11 @@ pub fn os_gethostname() -> Bytes raise Errno {
 
 ///|
 #borrow(uptime)
-extern "c" fn uv_uptime(uptime : Ref[Double]) -> Int = "moonbit_uv_uptime"
+extern "c" fn uv_uptime(uptime : Ref[Double]) -> Int32 = "moonbit_uv_uptime"
 
 ///|
 pub fn uptime() -> Double raise Errno {
-  let uptime : Ref[Double] = Ref::new(0.0)
+  let uptime : Ref[Double] = Ref(0.0)
   let status = uv_uptime(uptime)
   if status < 0 {
     raise Errno::of_int(status)
@@ -380,11 +380,11 @@ pub fn uptime() -> Double raise Errno {
 
 ///|
 #owned(rss)
-extern "c" fn uv_resident_set_memory(rss : Ref[UInt64]) -> Int = "moonbit_uv_resident_set_memory"
+extern "c" fn uv_resident_set_memory(rss : Ref[UInt64]) -> Int32 = "moonbit_uv_resident_set_memory"
 
 ///|
 pub fn resident_set_memory() -> UInt64 raise Errno {
-  let rss : Ref[UInt64] = Ref::new(0)
+  let rss : Ref[UInt64] = Ref(0)
   let status = uv_resident_set_memory(rss)
   if status < 0 {
     raise Errno::of_int(status)
@@ -404,11 +404,11 @@ pub fn loadavg() -> (Double, Double, Double) {
 }
 
 ///|
-pub extern "c" fn available_parallelism() -> Int = "moonbit_uv_available_parallelism"
+pub extern "c" fn available_parallelism() -> Int32 = "moonbit_uv_available_parallelism"
 
 ///|
 #owned(priority)
-extern "c" fn uv_os_getpriority(pid : Pid, priority : Ref[Int]) -> Int = "moonbit_uv_os_getpriority"
+extern "c" fn uv_os_getpriority(pid : Pid, priority : Ref[Int32]) -> Int32 = "moonbit_uv_os_getpriority"
 
 ///|
 /// Retrieves the scheduling priority of the process specified by pid. The
@@ -417,8 +417,8 @@ extern "c" fn uv_os_getpriority(pid : Pid, priority : Ref[Int]) -> Int = "moonbi
 ///
 /// **Note**: On Windows, the returned priority will equal one of the
 /// `Priority` constants.
-pub fn os_getpriority(pid : Pid) -> Int raise Errno {
-  let priority : Ref[Int] = Ref::new(0)
+pub fn os_getpriority(pid : Pid) -> Int32 raise Errno {
+  let priority : Ref[Int32] = Ref(0)
   let status = uv_os_getpriority(pid, priority)
   if status < 0 {
     raise Errno::of_int(status)
@@ -445,7 +445,7 @@ pub const PriorityHigh = -14
 pub const PriorityHighest = -20
 
 ///|
-extern "c" fn uv_os_setpriority(pid : Pid, priority : Int) -> Int = "moonbit_uv_os_setpriority"
+extern "c" fn uv_os_setpriority(pid : Pid, priority : Int32) -> Int32 = "moonbit_uv_os_setpriority"
 
 ///|
 /// Sets the scheduling priority of the process specified by `pid`. The
@@ -458,7 +458,7 @@ extern "c" fn uv_os_setpriority(pid : Pid, priority : Int) -> Int = "moonbit_uv_
 ///
 /// **Note**: On Windows, setting `@uv.PriorityHighest` will only work for
 /// elevated user, for others it will be silently reduced to `@uv.PriorityHigh`.
-pub fn os_setpriority(pid : Pid, priority : Int) -> Unit raise Errno {
+pub fn os_setpriority(pid : Pid, priority : Int32) -> Unit raise Errno {
   let status = uv_os_setpriority(pid, priority)
   if status < 0 {
     raise Errno::of_int(status)

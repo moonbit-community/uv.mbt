@@ -32,7 +32,7 @@ extern "c" fn uv_metrics_make() -> Metrics = "moonbit_uv_metrics_make"
 
 ///|
 #owned(uv, metrics)
-extern "c" fn uv_metrics_info(uv : Loop, metrics : Metrics) -> Int = "moonbit_uv_metrics_info"
+extern "c" fn uv_metrics_info(uv : Loop, metrics : Metrics) -> Int32 = "moonbit_uv_metrics_info"
 
 ///|
 #owned(uv)

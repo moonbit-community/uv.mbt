@@ -19,33 +19,33 @@ type Stream
 pub fn Stream::to_handle(self : Stream) -> Handle = "%identity"
 
 ///|
-pub impl ToHandle for Stream with to_handle(self) {
+pub impl ToHandle for Stream with fn to_handle(self) {
   self.to_handle()
 }
 
 ///|
-pub impl ToHandle for Stream with of_handle(self) = "%identity"
+pub impl ToHandle for Stream with fn of_handle(self) = "%identity"
 
 ///|
 #owned(stream)
 extern "c" fn uv_read_start(
   stream : Stream,
-  alloc_cb : (Handle, UInt64, @c.Pointer[Int], @c.Pointer[Int]) -> Bytes,
-  read_cb : (Stream, Int64, Bytes?, Int, Int) -> Unit,
-) -> Int = "moonbit_uv_read_start"
+  alloc_cb : (Handle, UInt64, @c.Pointer[Int32], @c.Pointer[Int32]) -> Bytes,
+  read_cb : (Stream, Int64, Bytes?, Int32, Int32) -> Unit,
+) -> Int32 = "moonbit_uv_read_start"
 
 ///|
 pub fn Stream::read_start(
   self : Stream,
-  alloc_cb : (Handle, Int) -> BytesView,
-  read_cb : (Stream, Int, BytesView) -> Unit,
+  alloc_cb : (Handle, Int32) -> BytesView,
+  read_cb : (Stream, Int32, BytesView) -> Unit,
   error_cb : (Stream, Errno) -> Unit,
 ) -> Unit raise Errno {
   fn uv_alloc_cb(
     handle : Handle,
     suggested_size : UInt64,
-    buf_offset : @c.Pointer[Int],
-    buf_length : @c.Pointer[Int],
+    buf_offset : @c.Pointer[Int32],
+    buf_length : @c.Pointer[Int32],
   ) -> Bytes {
     let bytes = alloc_cb(handle, suggested_size.to_int())
     buf_offset[0] = bytes.start_offset()
@@ -57,8 +57,8 @@ pub fn Stream::read_start(
     stream : Stream,
     count : Int64,
     buf_data : Bytes?,
-    buf_offset : Int,
-    buf_length : Int,
+    buf_offset : Int32,
+    buf_length : Int32,
   ) -> Unit {
     if count < 0 {
       error_cb(stream, Errno::of_int(count.to_int()))
@@ -91,8 +91,8 @@ pub fn Stream::read_start(
 #deprecated("Use Stream::read_start() instead")
 pub fn[Stream : ToStream] read_start(
   stream : Stream,
-  alloc_cb : (Stream, Int) -> BytesView,
-  read_cb : (Stream, Int, BytesView) -> Unit,
+  alloc_cb : (Stream, Int32) -> BytesView,
+  read_cb : (Stream, Int32, BytesView) -> Unit,
   error_cb : (Stream, Errno) -> Unit,
 ) -> Unit raise Errno {
   stream.read_start(alloc_cb, read_cb, error_cb)
@@ -100,7 +100,7 @@ pub fn[Stream : ToStream] read_start(
 
 ///|
 #owned(stream)
-extern "c" fn uv_read_stop(stream : Stream) -> Int = "moonbit_uv_read_stop"
+extern "c" fn uv_read_stop(stream : Stream) -> Int32 = "moonbit_uv_read_stop"
 
 ///|
 pub fn Stream::read_stop(self : Stream) -> Unit raise Errno {
@@ -120,7 +120,7 @@ pub fn[Stream : ToStream] read_stop(stream : Stream) -> Unit raise Errno {
 type Write
 
 ///|
-pub impl ToReq for Write with to_req(self : Write) -> Req = "%identity"
+pub impl ToReq for Write with fn to_req(self : Write) -> Req = "%identity"
 
 ///|
 extern "c" fn uv_write_make() -> Write = "moonbit_uv_write_make"
@@ -131,10 +131,10 @@ extern "c" fn uv_write(
   write : Write,
   handle : Stream,
   bufs_base : FixedArray[Bytes],
-  bufs_offset : FixedArray[Int],
-  bufs_length : FixedArray[Int],
-  cb : (Write, Int) -> Unit,
-) -> Int = "moonbit_uv_write"
+  bufs_offset : FixedArray[Int32],
+  bufs_length : FixedArray[Int32],
+  cb : (Write, Int32) -> Unit,
+) -> Int32 = "moonbit_uv_write"
 
 ///|
 #owned(write, handle, bufs_base, bufs_offset, bufs_length)
@@ -142,10 +142,10 @@ extern "c" fn uv_try_write(
   write : Write,
   handle : Stream,
   bufs_base : FixedArray[Bytes],
-  bufs_offset : FixedArray[Int],
-  bufs_length : FixedArray[Int],
-  cb : (Write, Int) -> Unit,
-) -> Int = "moonbit_uv_try_write"
+  bufs_offset : FixedArray[Int32],
+  bufs_length : FixedArray[Int32],
+  cb : (Write, Int32) -> Unit,
+) -> Int32 = "moonbit_uv_try_write"
 
 ///|
 pub fn Stream::write(
@@ -154,7 +154,7 @@ pub fn Stream::write(
   write_cb : () -> Unit,
   error_cb : (Errno) -> Unit,
 ) -> Write raise Errno {
-  fn cb(_ : Write, status : Int) {
+  fn cb(_ : Write, status : Int32) {
     if status < 0 {
       error_cb(Errno::of_int(status))
     } else {
@@ -186,7 +186,7 @@ pub fn Stream::try_write(
   write_cb : () -> Unit,
   error_cb : (Errno) -> Unit,
 ) -> Write raise Errno {
-  fn cb(_ : Write, status : Int) {
+  fn cb(_ : Write, status : Int32) {
     if status < 0 {
       error_cb(Errno::of_int(status))
     } else {
@@ -228,11 +228,11 @@ extern "c" fn uv_write2(
   write : Write,
   handle : Stream,
   bufs_base : FixedArray[Bytes],
-  bufs_offset : FixedArray[Int],
-  bufs_length : FixedArray[Int],
+  bufs_offset : FixedArray[Int32],
+  bufs_length : FixedArray[Int32],
   send_handle : Stream,
-  cb : (Write, Int) -> Unit,
-) -> Int = "moonbit_uv_write2"
+  cb : (Write, Int32) -> Unit,
+) -> Int32 = "moonbit_uv_write2"
 
 ///|
 #owned(write, handle, bufs_base, bufs_offset, bufs_length, send_handle)
@@ -240,11 +240,11 @@ extern "c" fn uv_try_write2(
   write : Write,
   handle : Stream,
   bufs_base : FixedArray[Bytes],
-  bufs_offset : FixedArray[Int],
-  bufs_length : FixedArray[Int],
+  bufs_offset : FixedArray[Int32],
+  bufs_length : FixedArray[Int32],
   send_handle : Stream,
-  cb : (Write, Int) -> Unit,
-) -> Int = "moonbit_uv_try_write2"
+  cb : (Write, Int32) -> Unit,
+) -> Int32 = "moonbit_uv_try_write2"
 
 ///|
 pub fn Stream::write2(
@@ -254,7 +254,7 @@ pub fn Stream::write2(
   write_cb : () -> Unit,
   error_cb : (Errno) -> Unit,
 ) -> Write raise Errno {
-  fn cb(_ : Write, status : Int) {
+  fn cb(_ : Write, status : Int32) {
     if status < 0 {
       error_cb(Errno::of_int(status))
     } else {
@@ -289,7 +289,7 @@ pub fn Stream::try_write2(
   write_cb : () -> Unit,
   error_cb : (Errno) -> Unit,
 ) -> Write raise Errno {
-  fn cb(_ : Write, status : Int) {
+  fn cb(_ : Write, status : Int32) {
     if status < 0 {
       error_cb(Errno::of_int(status))
     } else {
@@ -318,33 +318,33 @@ pub fn Stream::try_write2(
 
 ///|
 pub trait ToStream: ToHandle {
-  to_stream(Self) -> Stream
-  of_stream(Stream) -> Self
-  read_start(
+  fn to_stream(Self) -> Stream
+  fn of_stream(Stream) -> Self
+  fn read_start(
     Self,
-    (Self, Int) -> BytesView,
-    (Self, Int, BytesView) -> Unit,
+    (Self, Int32) -> BytesView,
+    (Self, Int32, BytesView) -> Unit,
     (Self, Errno) -> Unit,
   ) -> Unit raise Errno = _
-  read_stop(Self) -> Unit raise Errno = _
-  write(Self, Array[BytesView], () -> Unit, (Errno) -> Unit) -> Write raise Errno = _
-  try_write(Self, Array[BytesView], () -> Unit, (Errno) -> Unit) -> Write raise Errno = _
-  listen(Self, Int, (Self) -> Unit, (Self, Errno) -> Unit) -> Unit raise Errno = _
-  is_readable(Self) -> Bool = _
-  is_writable(Self) -> Bool = _
-  shutdown(Self, () -> Unit, (Errno) -> Unit) -> Shutdown raise Errno = _
-  set_blocking(Self, Bool) -> Unit raise Errno = _
-  write_queue_size(Self) -> UInt64 = _
+  fn read_stop(Self) -> Unit raise Errno = _
+  fn write(Self, Array[BytesView], () -> Unit, (Errno) -> Unit) -> Write raise Errno = _
+  fn try_write(Self, Array[BytesView], () -> Unit, (Errno) -> Unit) -> Write raise Errno = _
+  fn listen(Self, Int32, (Self) -> Unit, (Self, Errno) -> Unit) -> Unit raise Errno = _
+  fn is_readable(Self) -> Bool = _
+  fn is_writable(Self) -> Bool = _
+  fn shutdown(Self, () -> Unit, (Errno) -> Unit) -> Shutdown raise Errno = _
+  fn set_blocking(Self, Bool) -> Unit raise Errno = _
+  fn write_queue_size(Self) -> UInt64 = _
 }
 
 ///|
-pub impl ToStream for Stream with to_stream(self) = "%identity"
+pub impl ToStream for Stream with fn to_stream(self) = "%identity"
 
 ///|
-pub impl ToStream for Stream with of_stream(self) = "%identity"
+pub impl ToStream for Stream with fn of_stream(self) = "%identity"
 
 ///|
-impl ToStream with read_start(self, alloc_cb, read_cb, error_cb) {
+impl ToStream with fn read_start(self, alloc_cb, read_cb, error_cb) {
   // We are wrapping callbacks here, for two reasons:
   // 1. We need to downcast the `Handle`/`Stream` to concrete types.
   // 2. (Mutually) recursive indirect call will create a reference loop,
@@ -353,11 +353,11 @@ impl ToStream with read_start(self, alloc_cb, read_cb, error_cb) {
   //    we wrap them into local functions, so that compiler can perform
   //    capture analysis and will not create closures that refer to each
   //    other.
-  fn handle_alloc_cb(handle : Handle, suggested_size : Int) {
+  fn handle_alloc_cb(handle : Handle, suggested_size : Int32) {
     alloc_cb(ToHandle::of_handle(handle), suggested_size)
   }
 
-  fn stream_read_cb(stream : Stream, count : Int, bytes : BytesView) {
+  fn stream_read_cb(stream : Stream, count : Int32, bytes : BytesView) {
     read_cb(ToStream::of_stream(stream), count, bytes)
   }
 
@@ -369,22 +369,22 @@ impl ToStream with read_start(self, alloc_cb, read_cb, error_cb) {
 }
 
 ///|
-impl ToStream with read_stop(self) {
+impl ToStream with fn read_stop(self) {
   self.to_stream().read_stop()
 }
 
 ///|
-impl ToStream with write(self, bufs, write_cb, error_cb) {
+impl ToStream with fn write(self, bufs, write_cb, error_cb) {
   self.to_stream().write(bufs, write_cb, error_cb)
 }
 
 ///|
-impl ToStream with try_write(self, bufs, write_cb, error_cb) {
+impl ToStream with fn try_write(self, bufs, write_cb, error_cb) {
   self.to_stream().try_write(bufs, write_cb, error_cb)
 }
 
 ///|
-impl ToStream with set_blocking(self, blocking) {
+impl ToStream with fn set_blocking(self, blocking) {
   let status = uv_stream_set_blocking(self.to_stream(), blocking)
   if status < 0 {
     raise Errno::of_int(status)
@@ -422,12 +422,12 @@ pub fn[Stream : ToStream] is_writable(stream : Stream) -> Bool {
 }
 
 ///|
-impl ToStream with is_readable(self) {
+impl ToStream with fn is_readable(self) {
   self.to_stream().is_readable()
 }
 
 ///|
-impl ToStream with is_writable(self) {
+impl ToStream with fn is_writable(self) {
   self.to_stream().is_writable()
 }
 
@@ -435,7 +435,7 @@ impl ToStream with is_writable(self) {
 type Shutdown
 
 ///|
-pub impl ToReq for Shutdown with to_req(self : Shutdown) -> Req = "%identity"
+pub impl ToReq for Shutdown with fn to_req(self : Shutdown) -> Req = "%identity"
 
 ///|
 extern "c" fn uv_shutdown_make() -> Shutdown = "moonbit_uv_shutdown_make"
@@ -445,8 +445,8 @@ extern "c" fn uv_shutdown_make() -> Shutdown = "moonbit_uv_shutdown_make"
 extern "c" fn uv_shutdown(
   shutdown : Shutdown,
   handle : Stream,
-  cb : (Shutdown, Int) -> Unit,
-) -> Int = "moonbit_uv_shutdown"
+  cb : (Shutdown, Int32) -> Unit,
+) -> Int32 = "moonbit_uv_shutdown"
 
 ///|
 pub fn Stream::shutdown(
@@ -454,7 +454,7 @@ pub fn Stream::shutdown(
   shutdown_cb : () -> Unit,
   error_cb : (Errno) -> Unit,
 ) -> Shutdown raise Errno {
-  fn cb(_ : Shutdown, status : Int) {
+  fn cb(_ : Shutdown, status : Int32) {
     if status < 0 {
       error_cb(Errno::of_int(status))
     } else {
@@ -481,7 +481,7 @@ pub fn[Stream : ToStream] shutdown(
 }
 
 ///|
-impl ToStream with shutdown(self, shutdown_cb, error_cb) {
+impl ToStream with fn shutdown(self, shutdown_cb, error_cb) {
   self.to_stream().shutdown(shutdown_cb, error_cb)
 }
 
@@ -489,14 +489,14 @@ impl ToStream with shutdown(self, shutdown_cb, error_cb) {
 #owned(stream)
 extern "c" fn uv_listen(
   stream : Stream,
-  backlog : Int,
-  cb : (Stream, Int) -> Unit,
-) -> Int = "moonbit_uv_listen"
+  backlog : Int32,
+  cb : (Stream, Int32) -> Unit,
+) -> Int32 = "moonbit_uv_listen"
 
 ///|
 pub fn[Stream : ToStream] listen(
   stream : Stream,
-  backlog : Int,
+  backlog : Int32,
   connection_cb : (Stream) -> Unit,
   error_cb : (Stream, Errno) -> Unit,
 ) -> Unit raise Errno {
@@ -504,13 +504,13 @@ pub fn[Stream : ToStream] listen(
 }
 
 ///|
-impl ToStream with listen(
+impl ToStream with fn listen(
   self : Self,
-  backlog : Int,
+  backlog : Int32,
   connection_cb : (Self) -> Unit,
   error_cb : (Self, Errno) -> Unit,
 ) {
-  fn uv_cb(self : Stream, status : Int) {
+  fn uv_cb(self : Stream, status : Int32) {
     if status < 0 {
       error_cb(ToStream::of_stream(self), Errno::of_int(status))
     } else {
@@ -526,7 +526,7 @@ impl ToStream with listen(
 
 ///|
 #owned(server, client)
-extern "c" fn uv_accept(server : Stream, client : Stream) -> Int = "moonbit_uv_accept"
+extern "c" fn uv_accept(server : Stream, client : Stream) -> Int32 = "moonbit_uv_accept"
 
 ///|
 pub fn[Server : ToStream, Client : ToStream] accept(
@@ -543,20 +543,20 @@ pub fn[Server : ToStream, Client : ToStream] accept(
 struct Connect(Bytes)
 
 ///|
-pub impl ToReq for Connect with to_req(self : Connect) -> Req = "%identity"
+pub impl ToReq for Connect with fn to_req(self : Connect) -> Req = "%identity"
 
 ///|
 extern "c" fn uv_connect_make() -> Connect = "moonbit_uv_connect_make"
 
 ///|
 #owned(stream)
-extern "c" fn uv_stream_set_blocking(stream : Stream, blocking : Bool) -> Int = "moonbit_uv_stream_set_blocking"
+extern "c" fn uv_stream_set_blocking(stream : Stream, blocking : Bool) -> Int32 = "moonbit_uv_stream_set_blocking"
 
 ///|
 #owned(stream)
 extern "c" fn uv_stream_get_write_queue_size(stream : Stream) -> UInt64 = "moonbit_uv_stream_get_write_queue_size"
 
 ///|
-impl ToStream with write_queue_size(self) {
+impl ToStream with fn write_queue_size(self) {
   uv_stream_get_write_queue_size(self.to_stream())
 }

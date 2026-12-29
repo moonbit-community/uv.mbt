@@ -19,73 +19,73 @@ type GetAddrInfo
 extern "c" fn uv_getaddrinfo_make() -> GetAddrInfo = "moonbit_uv_getaddrinfo_make"
 
 ///|
-pub impl ToReq for GetAddrInfo with to_req(self : GetAddrInfo) -> Req = "%identity"
+pub impl ToReq for GetAddrInfo with fn to_req(self : GetAddrInfo) -> Req = "%identity"
 
 ///|
 type AddrInfoHints
 
 ///|
 extern "c" fn uv_addrinfo_hints(
-  flags : Int,
-  family : Int,
-  socktype : Int,
-  protocol : Int,
+  flags : Int32,
+  family : Int32,
+  socktype : Int32,
+  protocol : Int32,
 ) -> AddrInfoHints = "moonbit_uv_addrinfo_hints"
 
 ///|
-struct AddrInfoFlags(Int)
+struct AddrInfoFlags(Int32)
 
 ///|
-extern "c" fn uv_AI_PASSIVE() -> Int = "moonbit_uv_AI_PASSIVE"
+extern "c" fn uv_AI_PASSIVE() -> Int32 = "moonbit_uv_AI_PASSIVE"
 
 ///|
-let _AI_PASSIVE : Int = uv_AI_PASSIVE()
+let _AI_PASSIVE : Int32 = uv_AI_PASSIVE()
 
 ///|
-extern "c" fn uv_AI_CANONNAME() -> Int = "moonbit_uv_AI_CANONNAME"
+extern "c" fn uv_AI_CANONNAME() -> Int32 = "moonbit_uv_AI_CANONNAME"
 
 ///|
-let _AI_CANONNAME : Int = uv_AI_CANONNAME()
+let _AI_CANONNAME : Int32 = uv_AI_CANONNAME()
 
 ///|
-extern "c" fn uv_AI_NUMERICHOST() -> Int = "moonbit_uv_AI_NUMERICHOST"
+extern "c" fn uv_AI_NUMERICHOST() -> Int32 = "moonbit_uv_AI_NUMERICHOST"
 
 ///|
-let _AI_NUMERICHOST : Int = uv_AI_NUMERICHOST()
+let _AI_NUMERICHOST : Int32 = uv_AI_NUMERICHOST()
 
 ///|
-extern "c" fn uv_AI_NUMERICSERV() -> Int = "moonbit_uv_AI_NUMERICSERV"
+extern "c" fn uv_AI_NUMERICSERV() -> Int32 = "moonbit_uv_AI_NUMERICSERV"
 
 ///|
-let _AI_NUMERICSERV : Int = uv_AI_NUMERICSERV()
+let _AI_NUMERICSERV : Int32 = uv_AI_NUMERICSERV()
 
 ///|
-extern "c" fn uv_AI_ALL() -> Int = "moonbit_uv_AI_ALL"
+extern "c" fn uv_AI_ALL() -> Int32 = "moonbit_uv_AI_ALL"
 
 ///|
-let _AI_ALL : Int = uv_AI_ALL()
+let _AI_ALL : Int32 = uv_AI_ALL()
 
 ///|
-extern "c" fn uv_AI_ADDRCONFIG() -> Int = "moonbit_uv_AI_ADDRCONFIG"
+extern "c" fn uv_AI_ADDRCONFIG() -> Int32 = "moonbit_uv_AI_ADDRCONFIG"
 
 ///|
-let _AI_ADDRCONFIG : Int = uv_AI_ADDRCONFIG()
+let _AI_ADDRCONFIG : Int32 = uv_AI_ADDRCONFIG()
 
 ///|
-extern "c" fn uv_AI_V4MAPPED() -> Int = "moonbit_uv_AI_V4MAPPED"
+extern "c" fn uv_AI_V4MAPPED() -> Int32 = "moonbit_uv_AI_V4MAPPED"
 
 ///|
-let _AI_V4MAPPED : Int = uv_AI_V4MAPPED()
+let _AI_V4MAPPED : Int32 = uv_AI_V4MAPPED()
 
 ///|
 pub fn AddrInfoFlags::new(
-  passive? : Bool = false,
-  canonname? : Bool = false,
-  numeric_host? : Bool = false,
-  numeric_serv? : Bool = false,
-  all? : Bool = false,
-  addrconfig? : Bool = false,
-  v4mapped? : Bool = false,
+  passive~ : Bool = false,
+  canonname~ : Bool = false,
+  numeric_host~ : Bool = false,
+  numeric_serv~ : Bool = false,
+  all~ : Bool = false,
+  addrconfig~ : Bool = false,
+  v4mapped~ : Bool = false,
 ) -> AddrInfoFlags {
   let mut flags = 0
   if passive {
@@ -145,35 +145,35 @@ priv type AddrInfoResults
 #borrow(addrinfo_results, cb)
 extern "c" fn uv_addrinfo_results_iterate(
   addrinfo_results : AddrInfoResults,
-  cb : (Int, Int, Int, Int, Sockaddr, @c.Pointer[Byte]) -> Bool,
+  cb : (Int32, Int32, Int32, Int32, Sockaddr, @c.Pointer[Byte]) -> Bool,
 ) -> Bool = "moonbit_uv_addrinfo_results_iterate"
 
 ///|
 struct AddrInfo {
-  family : Int
-  socktype : Int
-  protocol : Int
+  family : Int32
+  socktype : Int32
+  protocol : Int32
   addr : Sockaddr
   canonname : Bytes?
 }
 
 ///|
-extern "c" fn uv_AF_INET() -> Int = "moonbit_uv_AF_INET"
+extern "c" fn uv_AF_INET() -> Int32 = "moonbit_uv_AF_INET"
 
 ///|
-let _AF_INET : Int = uv_AF_INET()
+let _AF_INET : Int32 = uv_AF_INET()
 
 ///|
-extern "c" fn uv_AF_INET6() -> Int = "moonbit_uv_AF_INET6"
+extern "c" fn uv_AF_INET6() -> Int32 = "moonbit_uv_AF_INET6"
 
 ///|
-let _AF_INET6 : Int = uv_AF_INET6()
+let _AF_INET6 : Int32 = uv_AF_INET6()
 
 ///|
-extern "c" fn uv_AF_UNSPEC() -> Int = "moonbit_uv_AF_UNSPEC"
+extern "c" fn uv_AF_UNSPEC() -> Int32 = "moonbit_uv_AF_UNSPEC"
 
 ///|
-let _AF_UNSPEC : Int = uv_AF_UNSPEC()
+let _AF_UNSPEC : Int32 = uv_AF_UNSPEC()
 
 ///|
 /// Represents the address family for network communication, specifying the
@@ -208,7 +208,7 @@ pub fn AddressFamily::inet6() -> AddressFamily {
 }
 
 ///|
-fn AddressFamily::of_int(self : Int) -> AddressFamily raise Errno {
+fn AddressFamily::of_int(self : Int32) -> AddressFamily raise Errno {
   if self == _AF_INET {
     return Inet
   }
@@ -219,7 +219,7 @@ fn AddressFamily::of_int(self : Int) -> AddressFamily raise Errno {
 }
 
 ///|
-fn AddressFamily::to_int(self : AddressFamily) -> Int {
+fn AddressFamily::to_int(self : AddressFamily) -> Int32 {
   match self {
     Inet => _AF_INET
     Inet6 => _AF_INET6
@@ -266,18 +266,18 @@ fn AddrInfoResults::iterator(self : AddrInfoResults) -> Iter[AddrInfo] {
       let canonname = if canonname.is_null() {
         None
       } else {
-        let buffer = @buffer.new()
+        let buffer = Buffer()
         for i = 0; canonname[i] != 0; i = i + 1 {
           buffer.write_byte(canonname[i])
         }
         Some(buffer.contents())
       }
-      items.push({ family, socktype, protocol, addr, canonname })
+      items.push({ family, socktype, protocol, addr, canonname, })
       false
     }),
   )
   let mut i = 0
-  Iter::new(fn() {
+  Iter(fn() {
     if i < items.length() {
       let item = items[i]
       i = i + 1
@@ -298,22 +298,22 @@ fn AddrInfoResults::iter(self : AddrInfoResults) -> Iter[AddrInfo] {
 extern "c" fn uv_getaddrinfo(
   uv : Loop,
   req : GetAddrInfo,
-  getaddrinfo_cb : (GetAddrInfo, Int, AddrInfoResults) -> Unit,
+  getaddrinfo_cb : (GetAddrInfo, Int32, AddrInfoResults) -> Unit,
   node : Bytes,
   service : Bytes,
   hints : AddrInfoHints,
-) -> Int = "moonbit_uv_getaddrinfo"
+) -> Int32 = "moonbit_uv_getaddrinfo"
 
 ///|
 #owned(uv, req, node, service)
 extern "c" fn uv_getaddrinfo_no_hints(
   uv : Loop,
   req : GetAddrInfo,
-  getaddrinfo_cb : (GetAddrInfo, Int, AddrInfoResults) -> Unit,
+  getaddrinfo_cb : (GetAddrInfo, Int32, AddrInfoResults) -> Unit,
   node : Bytes,
   service : Bytes,
   hints : @c.Pointer[Unit],
-) -> Int = "moonbit_uv_getaddrinfo"
+) -> Int32 = "moonbit_uv_getaddrinfo"
 
 ///|
 #as_free_fn
@@ -325,7 +325,7 @@ pub fn Loop::getaddrinfo(
   service : Bytes,
   hints? : AddrInfoHints,
 ) -> GetAddrInfo raise Errno {
-  fn uv_cb(_ : GetAddrInfo, status : Int, addrinfo : AddrInfoResults) {
+  fn uv_cb(_ : GetAddrInfo, status : Int32, addrinfo : AddrInfoResults) {
     if status < 0 {
       error_cb(Errno::of_int(status))
     } else {
@@ -359,17 +359,17 @@ type GetNameInfo
 extern "c" fn uv_getnameinfo_make() -> GetNameInfo = "moonbit_uv_getnameinfo_make"
 
 ///|
-pub impl ToReq for GetNameInfo with to_req(self : GetNameInfo) -> Req = "%identity"
+pub impl ToReq for GetNameInfo with fn to_req(self : GetNameInfo) -> Req = "%identity"
 
 ///|
 #owned(uv, req, getnameinfo_cb, addr)
 extern "c" fn uv_getnameinfo(
   uv : Loop,
   req : GetNameInfo,
-  getnameinfo_cb : (GetNameInfo, Int, Bytes?, Bytes?) -> Unit,
+  getnameinfo_cb : (GetNameInfo, Int32, Bytes?, Bytes?) -> Unit,
   addr : Sockaddr,
-  flags : Int,
-) -> Int = "moonbit_uv_getnameinfo"
+  flags : Int32,
+) -> Int32 = "moonbit_uv_getnameinfo"
 
 ///|
 #as_free_fn
@@ -378,9 +378,14 @@ pub fn Loop::getnameinfo(
   getnameinfo_cb : (Bytes?, Bytes?) -> Unit,
   error_cb : (Errno) -> Unit,
   addr : Sockaddr,
-  flags? : Int = 0,
+  flags~ : Int32 = 0,
 ) -> GetNameInfo raise Errno {
-  fn uv_cb(_ : GetNameInfo, status : Int, hostname : Bytes?, service : Bytes?) {
+  fn uv_cb(
+    _ : GetNameInfo,
+    status : Int32,
+    hostname : Bytes?,
+    service : Bytes?,
+  ) {
     if status < 0 {
       error_cb(Errno::of_int(status))
     } else {

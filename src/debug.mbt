@@ -14,7 +14,7 @@
 
 ///|
 #owned(uv)
-extern "c" fn uv_print_all_handles(uv : Loop, fd : Int) -> Unit = "moonbit_uv_print_all_handles"
+extern "c" fn uv_print_all_handles(uv : Loop, fd : Int32) -> Unit = "moonbit_uv_print_all_handles"
 
 ///|
 pub fn Loop::print_all_handles(self : Loop, file : File) -> Unit {

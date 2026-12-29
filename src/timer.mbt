@@ -16,17 +16,17 @@
 type Timer
 
 ///|
-pub impl ToHandle for Timer with to_handle(self : Timer) -> Handle = "%identity"
+pub impl ToHandle for Timer with fn to_handle(self : Timer) -> Handle = "%identity"
 
 ///|
-pub impl ToHandle for Timer with of_handle(self : Handle) -> Timer = "%identity"
+pub impl ToHandle for Timer with fn of_handle(self : Handle) -> Timer = "%identity"
 
 ///|
 extern "c" fn uv_timer_make() -> Timer = "moonbit_uv_timer_make"
 
 ///|
 #owned(uv, timer)
-extern "c" fn uv_timer_init(uv : Loop, timer : Timer) -> Int = "moonbit_uv_timer_init"
+extern "c" fn uv_timer_init(uv : Loop, timer : Timer) -> Int32 = "moonbit_uv_timer_init"
 
 ///|
 pub fn Timer::new(self : Loop) -> Timer raise Errno {
@@ -46,7 +46,7 @@ extern "c" fn uv_timer_start(
   // We shall never use Int/UInt for time, even in MoonBit.
   timeout : UInt64,
   repeat : UInt64,
-) -> Int = "moonbit_uv_timer_start"
+) -> Int32 = "moonbit_uv_timer_start"
 
 ///|
 pub fn Timer::start(
@@ -63,7 +63,7 @@ pub fn Timer::start(
 
 ///|
 #owned(timer)
-extern "c" fn uv_timer_stop(timer : Timer) -> Int = "moonbit_uv_timer_stop"
+extern "c" fn uv_timer_stop(timer : Timer) -> Int32 = "moonbit_uv_timer_stop"
 
 ///|
 pub fn Timer::stop(self : Timer) -> Unit raise Errno {

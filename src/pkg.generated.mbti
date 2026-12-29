@@ -1,24 +1,28 @@
-// Generated using `moon info`, DON'T EDIT IT
+// Generated file, DON'T EDIT IT
 package "tonyfettes/uv"
 
+import {
+  "moonbitlang/core/json",
+}
+
 // Values
-pub const PriorityAboveNormal : Int = -7
+pub const PriorityAboveNormal : Int32 = -7
 
-pub const PriorityBelowNormal : Int = 10
+pub const PriorityBelowNormal : Int32 = 10
 
-pub const PriorityHigh : Int = -14
+pub const PriorityHigh : Int32 = -14
 
-pub const PriorityHighest : Int = -20
+pub const PriorityHighest : Int32 = -20
 
-pub const PriorityLow : Int = 19
+pub const PriorityLow : Int32 = 19
 
-pub const PriorityNormal : Int = 0
+pub const PriorityNormal : Int32 = 0
 
 pub fn[Server : ToStream, Client : ToStream] accept(Server, Client) -> Unit raise Errno
 
 pub fn args() -> FixedArray[Bytes]
 
-pub fn available_parallelism() -> Int
+pub fn available_parallelism() -> Int32
 
 pub fn chdir(Bytes) -> Unit raise Errno
 
@@ -45,7 +49,7 @@ pub fn get_process_title() -> Bytes raise
 
 pub fn get_total_memory() -> UInt64
 
-pub fn getcpu() -> Int raise Errno
+pub fn getcpu() -> Int32 raise Errno
 
 pub fn getrusage() -> Rusage raise Errno
 
@@ -59,9 +63,9 @@ pub fn hrtime() -> UInt64
 
 pub fn interface_addresses() -> FixedArray[InterfaceAddress] raise
 
-pub fn ip4_addr(Bytes, Int) -> SockaddrIn raise Errno
+pub fn ip4_addr(Bytes, Int32) -> SockaddrIn raise Errno
 
-pub fn ip6_addr(Bytes, Int) -> SockaddrIn6 raise Errno
+pub fn ip6_addr(Bytes, Int32) -> SockaddrIn6 raise Errno
 
 #deprecated
 pub fn[Handle : ToHandle] is_closing(Handle) -> Bool
@@ -76,7 +80,7 @@ pub fn kill(Pid, Signum) -> Unit raise Errno
 
 pub fn library_shutdown() -> Unit
 
-pub fn[Stream : ToStream] listen(Stream, Int, (Stream) -> Unit, (Stream, Errno) -> Unit) -> Unit raise Errno
+pub fn[Stream : ToStream] listen(Stream, Int32, (Stream) -> Unit, (Stream, Errno) -> Unit) -> Unit raise Errno
 
 pub fn loadavg() -> (Double, Double, Double)
 
@@ -96,13 +100,13 @@ pub fn os_getpid() -> Pid
 
 pub fn os_getppid() -> Pid
 
-pub fn os_getpriority(Pid) -> Int raise Errno
+pub fn os_getpriority(Pid) -> Int32 raise Errno
 
 pub fn os_homedir() -> Bytes raise Errno
 
 pub fn os_setenv(Bytes, Bytes) -> Unit raise Errno
 
-pub fn os_setpriority(Pid, Int) -> Unit raise Errno
+pub fn os_setpriority(Pid, Int32) -> Unit raise Errno
 
 pub fn os_tmpdir() -> Bytes raise Errno
 
@@ -113,7 +117,7 @@ pub fn os_unsetenv(Bytes) -> Unit raise Errno
 pub fn pipe(read_flags? : PipeFlags, write_flags? : PipeFlags) -> (File, File) raise Errno
 
 #deprecated
-pub fn[Stream : ToStream] read_start(Stream, (Stream, Int) -> BytesView, (Stream, Int, BytesView) -> Unit, (Stream, Errno) -> Unit) -> Unit raise Errno
+pub fn[Stream : ToStream] read_start(Stream, (Stream, Int32) -> BytesView, (Stream, Int32, BytesView) -> Unit, (Stream, Errno) -> Unit) -> Unit raise Errno
 
 #deprecated
 pub fn[Stream : ToStream] read_stop(Stream) -> Unit raise Errno
@@ -125,7 +129,7 @@ pub fn set_process_title(Bytes) -> Unit raise Errno
 #deprecated
 pub fn[Stream : ToStream] shutdown(Stream, () -> Unit, (Errno) -> Unit) -> Shutdown raise Errno
 
-pub fn sleep(UInt) -> Unit
+pub fn sleep(UInt32) -> Unit
 
 pub fn socketpair(SockType, protocol? : Protocol, (PipeFlags, PipeFlags)) -> (OsSock, OsSock) raise Errno
 
@@ -149,6 +153,7 @@ pub fn wtf8_to_string(Bytes) -> String
 // Errors
 type DlError
 
+#derive(Eq, Hash)
 pub(all) suberror Errno {
   E2BIG
   EACCES
@@ -235,7 +240,7 @@ pub(all) suberror Errno {
   ENODATA
   EUNATCH
   ENOEXEC
-} derive(Eq, Hash)
+}
 pub fn Errno::to_bytes(Self) -> Bytes
 pub impl Show for Errno
 
@@ -269,18 +274,40 @@ pub fn AddressFamily::inet() -> Self
 pub fn AddressFamily::inet6() -> Self
 
 type Async
+pub fn Async::close(Self, () -> Unit) -> Unit
+pub fn Async::fileno(Self) -> OsFd raise Errno
+pub fn Async::get_recv_buffer_size(Self) -> Int32 raise Errno
+pub fn Async::get_send_buffer_size(Self) -> Int32 raise Errno
+pub fn Async::is_closing(Self) -> Bool
+pub fn Async::loop_(Self) -> Loop
 pub fn Async::new(Loop, (Self) -> Unit) -> Self raise Errno
+pub fn Async::of_handle(Handle) -> Self
+pub fn Async::os_sock(Self) -> OsSock raise Errno
 pub fn Async::send(Self) -> Unit raise Errno
+pub fn Async::set_recv_buffer_size(Self, Int32) -> Unit raise Errno
+pub fn Async::set_send_buffer_size(Self, Int32) -> Unit raise Errno
+pub fn Async::to_handle(Self) -> Handle
 pub impl ToHandle for Async
 
 type Barrier
-pub fn Barrier::new(UInt) -> Self raise Errno
+pub fn Barrier::new(UInt32) -> Self raise Errno
 pub fn Barrier::wait(Self) -> Bool raise Errno
 
 type Check
+pub fn Check::close(Self, () -> Unit) -> Unit
+pub fn Check::fileno(Self) -> OsFd raise Errno
+pub fn Check::get_recv_buffer_size(Self) -> Int32 raise Errno
+pub fn Check::get_send_buffer_size(Self) -> Int32 raise Errno
+pub fn Check::is_closing(Self) -> Bool
+pub fn Check::loop_(Self) -> Loop
 pub fn Check::new(Loop) -> Self raise Errno
+pub fn Check::of_handle(Handle) -> Self
+pub fn Check::os_sock(Self) -> OsSock raise Errno
+pub fn Check::set_recv_buffer_size(Self, Int32) -> Unit raise Errno
+pub fn Check::set_send_buffer_size(Self, Int32) -> Unit raise Errno
 pub fn Check::start(Self, (Self) -> Unit) -> Unit raise Errno
 pub fn Check::stop(Self) -> Unit raise Errno
+pub fn Check::to_handle(Self) -> Handle
 pub impl ToHandle for Check
 
 pub(all) enum ClockId {
@@ -291,12 +318,15 @@ pub(all) enum ClockId {
 type Cond
 pub fn Cond::broadcast(Self) -> Unit
 pub fn Cond::new() -> Self raise Errno
+pub fn Cond::share(Self) -> Self
 pub fn Cond::signal(Self) -> Unit
 pub fn Cond::timedwait(Self, Mutex, UInt64) -> Unit raise Errno
 pub fn Cond::wait(Self, Mutex) -> Unit
 pub impl Share for Cond
 
 type Connect
+pub fn Connect::to_req(Self) -> Req
+pub fn Connect::type_(Self) -> ReqType
 pub impl ToReq for Connect
 
 type CopyFileFlags
@@ -311,15 +341,16 @@ pub(all) enum CopyOnWrite {
 type CpuInfo
 pub fn CpuInfo::cpu_times(Self) -> CpuTimes
 pub fn CpuInfo::model(Self) -> Bytes
-pub fn CpuInfo::speed(Self) -> Int
+pub fn CpuInfo::speed(Self) -> Int32
 
-type CpuSet derive(Eq)
-pub fn CpuSet::clear(Self, Int) -> Unit
-pub fn CpuSet::count(Self) -> Int
+#derive(Eq)
+type CpuSet
+pub fn CpuSet::clear(Self, Int32) -> Unit
+pub fn CpuSet::count(Self) -> Int32
 pub fn CpuSet::intersect(Self, Self) -> Self
-pub fn CpuSet::is_set(Self, Int) -> Bool
+pub fn CpuSet::is_set(Self, Int32) -> Bool
 pub fn CpuSet::new() -> Self raise Errno
-pub fn CpuSet::set(Self, Int) -> Unit
+pub fn CpuSet::set(Self, Int32) -> Unit
 pub fn CpuSet::union(Self, Self) -> Self
 pub fn CpuSet::xor(Self, Self) -> Self
 pub fn CpuSet::zero(Self) -> Unit
@@ -355,18 +386,32 @@ type Environ
 pub fn Environ::iter2(Self) -> Iter2[Bytes, Bytes]
 
 type File
-pub fn File::of_int(Int) -> Self
-pub fn File::to_int(Self) -> Int
+pub fn File::of_int(Int32) -> Self
+pub fn File::to_int(Self) -> Int32
 
 type Fs
+pub fn Fs::cancel(Self) -> Unit raise Errno
+pub fn Fs::to_req(Self) -> Req
+pub fn Fs::type_(Self) -> ReqType
 pub impl Cancelable for Fs
 pub impl ToReq for Fs
 
 type FsEvent
+pub fn FsEvent::close(Self, () -> Unit) -> Unit
+pub fn FsEvent::fileno(Self) -> OsFd raise Errno
 pub fn FsEvent::get_path(Self) -> Bytes raise Errno
+pub fn FsEvent::get_recv_buffer_size(Self) -> Int32 raise Errno
+pub fn FsEvent::get_send_buffer_size(Self) -> Int32 raise Errno
+pub fn FsEvent::is_closing(Self) -> Bool
+pub fn FsEvent::loop_(Self) -> Loop
 pub fn FsEvent::new(Loop) -> Self raise Errno
+pub fn FsEvent::of_handle(Handle) -> Self
+pub fn FsEvent::os_sock(Self) -> OsSock raise Errno
+pub fn FsEvent::set_recv_buffer_size(Self, Int32) -> Unit raise Errno
+pub fn FsEvent::set_send_buffer_size(Self, Int32) -> Unit raise Errno
 pub fn FsEvent::start(Self, Bytes, FsEventFlags, (Self, Bytes?, Array[FsEventType]) -> Unit, (Self, Bytes?, Errno) -> Unit) -> Unit raise Errno
 pub fn FsEvent::stop(Self) -> Unit raise Errno
+pub fn FsEvent::to_handle(Self) -> Handle
 pub impl ToHandle for FsEvent
 
 type FsEventFlags
@@ -378,16 +423,31 @@ pub enum FsEventType {
 }
 
 type FsPoll
+pub fn FsPoll::close(Self, () -> Unit) -> Unit
+pub fn FsPoll::fileno(Self) -> OsFd raise Errno
 pub fn FsPoll::get_path(Self) -> Bytes raise Errno
+pub fn FsPoll::get_recv_buffer_size(Self) -> Int32 raise Errno
+pub fn FsPoll::get_send_buffer_size(Self) -> Int32 raise Errno
+pub fn FsPoll::is_closing(Self) -> Bool
+pub fn FsPoll::loop_(Self) -> Loop
 pub fn FsPoll::new(Loop) -> Self raise Errno
-pub fn FsPoll::start(Self, Bytes, UInt, (Self, Stat, Stat) -> Unit, (Self, Errno) -> Unit) -> Unit raise Errno
+pub fn FsPoll::of_handle(Handle) -> Self
+pub fn FsPoll::os_sock(Self) -> OsSock raise Errno
+pub fn FsPoll::set_recv_buffer_size(Self, Int32) -> Unit raise Errno
+pub fn FsPoll::set_send_buffer_size(Self, Int32) -> Unit raise Errno
+pub fn FsPoll::start(Self, Bytes, UInt32, (Self, Stat, Stat) -> Unit, (Self, Errno) -> Unit) -> Unit raise Errno
 pub fn FsPoll::stop(Self) -> Unit raise Errno
+pub fn FsPoll::to_handle(Self) -> Handle
 pub impl ToHandle for FsPoll
 
 type GetAddrInfo
+pub fn GetAddrInfo::to_req(Self) -> Req
+pub fn GetAddrInfo::type_(Self) -> ReqType
 pub impl ToReq for GetAddrInfo
 
 type GetNameInfo
+pub fn GetNameInfo::to_req(Self) -> Req
+pub fn GetNameInfo::type_(Self) -> ReqType
 pub impl ToReq for GetNameInfo
 
 pub(all) struct Gid(UInt64)
@@ -423,38 +483,50 @@ pub enum HandleType {
 }
 
 type Idle
+pub fn Idle::close(Self, () -> Unit) -> Unit
+pub fn Idle::fileno(Self) -> OsFd raise Errno
+pub fn Idle::get_recv_buffer_size(Self) -> Int32 raise Errno
+pub fn Idle::get_send_buffer_size(Self) -> Int32 raise Errno
+pub fn Idle::is_closing(Self) -> Bool
+pub fn Idle::loop_(Self) -> Loop
 pub fn Idle::new(Loop) -> Self raise Errno
+pub fn Idle::of_handle(Handle) -> Self
+pub fn Idle::os_sock(Self) -> OsSock raise Errno
+pub fn Idle::set_recv_buffer_size(Self, Int32) -> Unit raise Errno
+pub fn Idle::set_send_buffer_size(Self, Int32) -> Unit raise Errno
 pub fn Idle::start(Self, (Self) -> Unit) -> Unit raise Errno
 pub fn Idle::stop(Self) -> Unit raise Errno
+pub fn Idle::to_handle(Self) -> Handle
 pub impl ToHandle for Idle
 
 type IfIndex
 pub fn IfIndex::to_iid(Self) -> Bytes raise
 pub fn IfIndex::to_name(Self) -> Bytes raise
 pub impl Show for IfIndex
-pub impl ToJson for IfIndex
+pub impl @json.ToJson for IfIndex
 
 type In6Addr
 pub fn In6Addr::new(UInt16, UInt16, UInt16, UInt16, UInt16, UInt16, UInt16, UInt16) -> Self
 pub fn In6Addr::ntop(Self) -> Bytes raise Errno
 pub fn In6Addr::pton(Bytes) -> Self raise Errno
 pub fn In6Addr::to_bytes(Self) -> Bytes
-pub impl ToJson for In6Addr
+pub impl @json.ToJson for In6Addr
 
 type InAddr
 pub fn InAddr::new(Byte, Byte, Byte, Byte) -> Self
 pub fn InAddr::ntop(Self) -> Bytes raise Errno
 pub fn InAddr::pton(Bytes) -> Self raise Errno
 pub fn InAddr::to_bytes(Self) -> Bytes
-pub impl ToJson for InAddr
+pub impl @json.ToJson for InAddr
 
+#derive(@json.ToJson)
 pub struct InterfaceAddress {
   name : Bytes
   phys_addr : PhysAddr
   is_internal : Bool
   address : Sockaddr
   netmask : Sockaddr
-} derive(ToJson)
+}
 
 type Key
 pub fn[T] Key::get(Self) -> T?
@@ -467,8 +539,8 @@ pub fn[T] Lib::symbol(Self, Bytes) -> T?
 
 type Loop
 pub fn Loop::alive(Self) -> Bool
-pub fn Loop::backend_fd(Self) -> Int raise Errno
-pub fn Loop::backend_timeout(Self) -> Int raise Errno
+pub fn Loop::backend_fd(Self) -> Int32 raise Errno
+pub fn Loop::backend_timeout(Self) -> Int32 raise Errno
 pub fn Loop::close(Self) -> Unit raise Errno
 pub fn Loop::configure(Self, LoopOption) -> Unit raise Errno
 pub fn Loop::fork(Self) -> Unit raise Errno
@@ -477,9 +549,9 @@ pub fn Loop::fs_access(Self, Bytes, AccessFlags, () -> Unit, (Errno) -> Unit) ->
 #as_free_fn
 pub fn Loop::fs_access_sync(Self, Bytes, AccessFlags) -> Unit raise Errno
 #as_free_fn
-pub fn Loop::fs_chmod(Self, Bytes, Int, () -> Unit, (Errno) -> Unit) -> Fs raise Errno
+pub fn Loop::fs_chmod(Self, Bytes, Int32, () -> Unit, (Errno) -> Unit) -> Fs raise Errno
 #as_free_fn
-pub fn Loop::fs_chmod_sync(Self, Bytes, Int) -> Unit raise Errno
+pub fn Loop::fs_chmod_sync(Self, Bytes, Int32) -> Unit raise Errno
 #as_free_fn
 pub fn Loop::fs_chown(Self, Bytes, Uid, Gid, () -> Unit, (Errno) -> Unit) -> Fs raise Errno
 #as_free_fn
@@ -495,9 +567,9 @@ pub fn Loop::fs_copyfile(Self, Bytes, Bytes, CopyFileFlags, () -> Unit, (Errno) 
 #as_free_fn
 pub fn Loop::fs_copyfile_sync(Self, Bytes, Bytes, CopyFileFlags) -> Unit raise Errno
 #as_free_fn
-pub fn Loop::fs_fchmod(Self, File, Int, () -> Unit, (Errno) -> Unit) -> Fs raise Errno
+pub fn Loop::fs_fchmod(Self, File, Int32, () -> Unit, (Errno) -> Unit) -> Fs raise Errno
 #as_free_fn
-pub fn Loop::fs_fchmod_sync(Self, File, Int) -> Unit raise Errno
+pub fn Loop::fs_fchmod_sync(Self, File, Int32) -> Unit raise Errno
 #as_free_fn
 pub fn Loop::fs_fchown(Self, File, Uid, Gid, () -> Unit, (Errno) -> Unit) -> Fs raise Errno
 #as_free_fn
@@ -515,9 +587,9 @@ pub fn Loop::fs_fsync_sync(Self, File) -> Unit raise Errno
 #as_free_fn
 pub fn Loop::fs_ftruncate(Self, File, Int64, () -> Unit, (Errno) -> Unit) -> Fs raise Errno
 #as_free_fn
-pub fn Loop::fs_futime(Self, Int, Double, Double, () -> Unit, (Errno) -> Unit) -> Fs raise Errno
+pub fn Loop::fs_futime(Self, Int32, Double, Double, () -> Unit, (Errno) -> Unit) -> Fs raise Errno
 #as_free_fn
-pub fn Loop::fs_futime_sync(Self, Int, Double, Double) -> Unit raise Errno
+pub fn Loop::fs_futime_sync(Self, Int32, Double, Double) -> Unit raise Errno
 #as_free_fn
 pub fn Loop::fs_lchown(Self, Bytes, Uid, Gid, () -> Unit, (Errno) -> Unit) -> Fs raise Errno
 #as_free_fn
@@ -535,9 +607,9 @@ pub fn Loop::fs_lutime(Self, Bytes, Double, Double, () -> Unit, (Errno) -> Unit)
 #as_free_fn
 pub fn Loop::fs_lutime_sync(Self, Bytes, Double, Double) -> Unit raise Errno
 #as_free_fn
-pub fn Loop::fs_mkdir(Self, Bytes, Int, () -> Unit, (Errno) -> Unit) -> Fs raise Errno
+pub fn Loop::fs_mkdir(Self, Bytes, Int32, () -> Unit, (Errno) -> Unit) -> Fs raise Errno
 #as_free_fn
-pub fn Loop::fs_mkdir_sync(Self, Bytes, Int) -> Unit raise Errno
+pub fn Loop::fs_mkdir_sync(Self, Bytes, Int32) -> Unit raise Errno
 #as_free_fn
 pub fn Loop::fs_mkdtemp(Self, Bytes, (Bytes) -> Unit, (Errno) -> Unit) -> Fs raise Errno
 #as_free_fn
@@ -547,17 +619,17 @@ pub fn Loop::fs_mkstemp(Self, Bytes, (Bytes) -> Unit, (Errno) -> Unit) -> Fs rai
 #as_free_fn
 pub fn Loop::fs_mkstemp_sync(Self, Bytes) -> Bytes raise Errno
 #as_free_fn
-pub fn Loop::fs_open(Self, Bytes, OpenFlags, Int, (File) -> Unit, (Errno) -> Unit) -> Fs raise Errno
+pub fn Loop::fs_open(Self, Bytes, OpenFlags, Int32, (File) -> Unit, (Errno) -> Unit) -> Fs raise Errno
 #as_free_fn
-pub fn Loop::fs_open_sync(Self, Bytes, OpenFlags, Int) -> File raise Errno
+pub fn Loop::fs_open_sync(Self, Bytes, OpenFlags, Int32) -> File raise Errno
 #as_free_fn
 pub fn Loop::fs_opendir(Self, Bytes, (Dir) -> Unit, (Errno) -> Unit) -> Fs raise Errno
 #as_free_fn
-pub fn Loop::fs_read(Self, File, Array[BytesView], offset? : Int64, (Int) -> Unit, (Errno) -> Unit) -> Fs raise Errno
+pub fn Loop::fs_read(Self, File, Array[BytesView], offset? : Int64, (Int32) -> Unit, (Errno) -> Unit) -> Fs raise Errno
 #as_free_fn
-pub fn Loop::fs_read_sync(Self, File, Array[BytesView], offset? : Int64) -> Int raise Errno
+pub fn Loop::fs_read_sync(Self, File, Array[BytesView], offset? : Int64) -> Int32 raise Errno
 #as_free_fn
-pub fn Loop::fs_readdir(Self, Dir, Int, (Array[Dirent]) -> Unit, (Errno) -> Unit) -> Fs raise Errno
+pub fn Loop::fs_readdir(Self, Dir, Int32, (Array[Dirent]) -> Unit, (Errno) -> Unit) -> Fs raise Errno
 #as_free_fn
 pub fn Loop::fs_readlink(Self, Bytes, (Bytes) -> Unit, (Errno) -> Unit) -> Fs raise Errno
 #as_free_fn
@@ -575,9 +647,9 @@ pub fn Loop::fs_rmdir(Self, Bytes, () -> Unit, (Errno) -> Unit) -> Fs raise Errn
 #as_free_fn
 pub fn Loop::fs_rmdir_sync(Self, Bytes) -> Unit raise Errno
 #as_free_fn
-pub fn Loop::fs_scandir(Self, Bytes, Int, (Scandir) -> Unit, (Errno) -> Unit) -> Fs raise Errno
+pub fn Loop::fs_scandir(Self, Bytes, Int32, (Scandir) -> Unit, (Errno) -> Unit) -> Fs raise Errno
 #as_free_fn
-pub fn Loop::fs_scandir_sync(Self, Bytes, Int) -> Scandir raise Errno
+pub fn Loop::fs_scandir_sync(Self, Bytes, Int32) -> Scandir raise Errno
 #as_free_fn
 pub fn Loop::fs_sendfile(Self, File, File, Int64, UInt64, (Int64) -> Unit, (Errno) -> Unit) -> Fs raise Errno
 #as_free_fn
@@ -603,13 +675,13 @@ pub fn Loop::fs_utime(Self, Bytes, Double, Double, () -> Unit, (Errno) -> Unit) 
 #as_free_fn
 pub fn Loop::fs_utime_sync(Self, Bytes, Double, Double) -> Unit raise Errno
 #as_free_fn
-pub fn Loop::fs_write(Self, File, Array[BytesView], offset? : Int64, (Int) -> Unit, (Errno) -> Unit) -> Fs raise Errno
+pub fn Loop::fs_write(Self, File, Array[BytesView], offset? : Int64, (Int32) -> Unit, (Errno) -> Unit) -> Fs raise Errno
 #as_free_fn
 pub fn Loop::fs_write_sync(Self, File, Array[BytesView], offset? : Int64) -> Unit raise Errno
 #as_free_fn
 pub fn Loop::getaddrinfo(Self, (Iter[AddrInfo]) -> Unit, (Errno) -> Unit, Bytes, Bytes, hints? : AddrInfoHints) -> GetAddrInfo raise Errno
 #as_free_fn
-pub fn Loop::getnameinfo(Self, (Bytes?, Bytes?) -> Unit, (Errno) -> Unit, Sockaddr, flags? : Int) -> GetNameInfo raise Errno
+pub fn Loop::getnameinfo(Self, (Bytes?, Bytes?) -> Unit, (Errno) -> Unit, Sockaddr, flags? : Int32) -> GetNameInfo raise Errno
 #as_free_fn
 pub fn Loop::metrics_idle_time(Self) -> UInt64
 #as_free_fn
@@ -619,9 +691,9 @@ pub fn Loop::now(Self) -> UInt64
 pub fn Loop::print_all_handles(Self, File) -> Unit
 pub fn Loop::queue_work(Self, () -> Unit, () -> Unit, (Errno) -> Unit) -> Work raise Errno
 #as_free_fn
-pub fn Loop::random(Self, BytesView, Int, (BytesView) -> Unit, (Errno) -> Unit) -> Random raise Errno
+pub fn Loop::random(Self, BytesView, Int32, (BytesView) -> Unit, (Errno) -> Unit) -> Random raise Errno
 #as_free_fn
-pub fn Loop::random_sync(Self, BytesView, Int) -> Unit raise Errno
+pub fn Loop::random_sync(Self, BytesView, Int32) -> Unit raise Errno
 pub fn Loop::run(Self, RunMode) -> Unit raise Errno
 #as_free_fn
 pub fn Loop::spawn(Self, ProcessOptions) -> Process raise Errno
@@ -639,7 +711,7 @@ pub(all) enum Membership {
   LeaveGroup
   JoinGroup
 }
-pub fn Membership::to_int(Self) -> Int
+pub fn Membership::to_int(Self) -> Int32
 
 type Metrics
 pub fn Metrics::events(Self) -> UInt64
@@ -649,6 +721,7 @@ pub fn Metrics::loop_count(Self) -> UInt64
 type Mutex
 pub fn Mutex::lock(Self) -> Unit
 pub fn Mutex::new() -> Self raise Errno
+pub fn Mutex::share(Self) -> Self
 pub fn Mutex::trylock(Self) -> Unit raise Errno
 pub fn Mutex::unlock(Self) -> Unit
 pub impl Share for Mutex
@@ -663,10 +736,10 @@ pub fn OpenFlags::read_write(access_hint? : AccessHint, append? : Bool, create? 
 pub fn OpenFlags::write_only(append? : Bool, create? : Bool, direct? : Bool, exclusive? : Bool, exclusive_lock? : Bool, filemap? : Bool, nofollow? : Bool, nonblock? : Bool, sync? : Sync, temporary? : Bool, truncate? : Bool) -> Self
 
 type OsFd
-pub fn OsFd::to_int(Self) -> Int raise Errno
+pub fn OsFd::to_int(Self) -> Int32 raise Errno
 
 type OsSock
-pub fn OsSock::to_int(Self) -> Int
+pub fn OsSock::to_int(Self) -> Int32
 
 type Passwd
 pub fn Passwd::gid(Self) -> Gid
@@ -676,26 +749,48 @@ pub fn Passwd::username(Self) -> Bytes
 
 type PhysAddr
 pub impl Show for PhysAddr
-pub impl ToJson for PhysAddr
+pub impl @json.ToJson for PhysAddr
 
-type Pid derive(Compare, Eq, Hash)
-pub fn Pid::of_int(Int) -> Self
-pub fn Pid::to_int(Self) -> Int
+#derive(Compare, Eq, Hash)
+type Pid
+pub fn Pid::of_int(Int32) -> Self
+pub fn Pid::to_int(Self) -> Int32
 pub impl Show for Pid
 
 type Pipe
 pub fn Pipe::bind(Self, Bytes, PipeBindFlags) -> Unit raise Errno
 pub fn Pipe::chmod(Self, PipeMode) -> Unit raise Errno
+pub fn Pipe::close(Self, () -> Unit) -> Unit
 pub fn Pipe::connect(Self, Bytes, () -> Unit, (Errno) -> Unit, no_truncate? : Bool) -> Connect raise Errno
+pub fn Pipe::fileno(Self) -> OsFd raise Errno
+pub fn Pipe::get_recv_buffer_size(Self) -> Int32 raise Errno
+pub fn Pipe::get_send_buffer_size(Self) -> Int32 raise Errno
+pub fn Pipe::is_closing(Self) -> Bool
+pub fn Pipe::is_readable(Self) -> Bool
+pub fn Pipe::is_writable(Self) -> Bool
+pub fn Pipe::listen(Self, Int32, (Self) -> Unit, (Self, Errno) -> Unit) -> Unit raise Errno
+pub fn Pipe::loop_(Self) -> Loop
 pub fn Pipe::new(Loop, ipc? : Bool) -> Self raise Errno
+pub fn Pipe::of_handle(Handle) -> Self
+pub fn Pipe::of_stream(Stream) -> Self
 pub fn Pipe::open(Self, File) -> Unit raise Errno
-pub fn Pipe::pending_count(Self) -> UInt
-pub fn Pipe::pending_instances(Self, Int) -> Unit
+pub fn Pipe::os_sock(Self) -> OsSock raise Errno
+pub fn Pipe::pending_count(Self) -> UInt32
+pub fn Pipe::pending_instances(Self, Int32) -> Unit
 pub fn Pipe::pending_type(Self) -> HandleType
+pub fn Pipe::read_start(Self, (Self, Int32) -> BytesView, (Self, Int32, BytesView) -> Unit, (Self, Errno) -> Unit) -> Unit raise Errno
+pub fn Pipe::read_stop(Self) -> Unit raise Errno
+pub fn Pipe::set_blocking(Self, Bool) -> Unit raise Errno
+pub fn Pipe::set_recv_buffer_size(Self, Int32) -> Unit raise Errno
+pub fn Pipe::set_send_buffer_size(Self, Int32) -> Unit raise Errno
+pub fn Pipe::shutdown(Self, () -> Unit, (Errno) -> Unit) -> Shutdown raise Errno
 pub fn Pipe::to_handle(Self) -> Handle
 pub fn Pipe::to_stream(Self) -> Stream
+pub fn Pipe::try_write(Self, Array[BytesView], () -> Unit, (Errno) -> Unit) -> Write raise Errno
 pub fn[Stream : ToStream] Pipe::try_write2(Self, Array[BytesView], Stream, () -> Unit, (Errno) -> Unit) -> Write raise Errno
+pub fn Pipe::write(Self, Array[BytesView], () -> Unit, (Errno) -> Unit) -> Write raise Errno
 pub fn[Stream : ToStream] Pipe::write2(Self, Array[BytesView], Stream, () -> Unit, (Errno) -> Unit) -> Write raise Errno
+pub fn Pipe::write_queue_size(Self) -> UInt64
 pub impl ToHandle for Pipe
 pub impl ToStream for Pipe
 
@@ -712,10 +807,21 @@ pub(all) enum PipeMode {
 }
 
 type Poll
+pub fn Poll::close(Self, () -> Unit) -> Unit
 pub fn Poll::file(Loop, File) -> Self raise Errno
+pub fn Poll::fileno(Self) -> OsFd raise Errno
+pub fn Poll::get_recv_buffer_size(Self) -> Int32 raise Errno
+pub fn Poll::get_send_buffer_size(Self) -> Int32 raise Errno
+pub fn Poll::is_closing(Self) -> Bool
+pub fn Poll::loop_(Self) -> Loop
+pub fn Poll::of_handle(Handle) -> Self
+pub fn Poll::os_sock(Self) -> OsSock raise Errno
+pub fn Poll::set_recv_buffer_size(Self, Int32) -> Unit raise Errno
+pub fn Poll::set_send_buffer_size(Self, Int32) -> Unit raise Errno
 pub fn Poll::socket(Loop, OsSock) -> Self raise Errno
 pub fn Poll::start(Self, PollEvent, (Self, PollEvent) -> Unit, (Self, Errno) -> Unit) -> Unit raise Errno
 pub fn Poll::stop(Self) -> Unit raise Errno
+pub fn Poll::to_handle(Self) -> Handle
 pub impl ToHandle for Poll
 
 type PollEvent
@@ -731,18 +837,40 @@ pub impl BitAnd for PollEvent
 pub impl BitOr for PollEvent
 
 type Prepare
+pub fn Prepare::close(Self, () -> Unit) -> Unit
+pub fn Prepare::fileno(Self) -> OsFd raise Errno
+pub fn Prepare::get_recv_buffer_size(Self) -> Int32 raise Errno
+pub fn Prepare::get_send_buffer_size(Self) -> Int32 raise Errno
+pub fn Prepare::is_closing(Self) -> Bool
+pub fn Prepare::loop_(Self) -> Loop
 pub fn Prepare::new(Loop) -> Self raise Errno
+pub fn Prepare::of_handle(Handle) -> Self
+pub fn Prepare::os_sock(Self) -> OsSock raise Errno
+pub fn Prepare::set_recv_buffer_size(Self, Int32) -> Unit raise Errno
+pub fn Prepare::set_send_buffer_size(Self, Int32) -> Unit raise Errno
 pub fn Prepare::start(Self, (Self) -> Unit) -> Unit raise Errno
 pub fn Prepare::stop(Self) -> Unit raise Errno
+pub fn Prepare::to_handle(Self) -> Handle
 pub impl ToHandle for Prepare
 
 type Process
+pub fn Process::close(Self, () -> Unit) -> Unit
+pub fn Process::fileno(Self) -> OsFd raise Errno
+pub fn Process::get_recv_buffer_size(Self) -> Int32 raise Errno
+pub fn Process::get_send_buffer_size(Self) -> Int32 raise Errno
+pub fn Process::is_closing(Self) -> Bool
 pub fn Process::kill(Self, Signum) -> Unit raise Errno
+pub fn Process::loop_(Self) -> Loop
+pub fn Process::of_handle(Handle) -> Self
+pub fn Process::os_sock(Self) -> OsSock raise Errno
 pub fn Process::pid(Self) -> Pid
+pub fn Process::set_recv_buffer_size(Self, Int32) -> Unit raise Errno
+pub fn Process::set_send_buffer_size(Self, Int32) -> Unit raise Errno
+pub fn Process::to_handle(Self) -> Handle
 pub impl ToHandle for Process
 
 type ProcessOptions
-pub fn ProcessOptions::new(Bytes, Array[Bytes], env? : Array[Bytes], cwd? : Bytes, stdio? : Array[StdioContainer], uid? : Uid, gid? : Gid, (Process, Int64, Int) -> Unit) -> Self
+pub fn ProcessOptions::new(Bytes, Array[Bytes], env? : Array[Bytes], cwd? : Bytes, stdio? : Array[StdioContainer], uid? : Uid, gid? : Gid, (Process, Int64, Int32) -> Unit) -> Self
 
 pub(all) enum Protocol {
   Tcp
@@ -752,6 +880,8 @@ pub fn Protocol::tcp() -> Self
 pub fn Protocol::udp() -> Self
 
 type Random
+pub fn Random::to_req(Self) -> Req
+pub fn Random::type_(Self) -> ReqType
 pub impl ToReq for Random
 
 type Req
@@ -779,20 +909,20 @@ pub(all) enum RunMode {
 }
 
 type Rusage
-pub fn Rusage::idrss(Self) -> Int
-pub fn Rusage::inblock(Self) -> Int
-pub fn Rusage::isrss(Self) -> Int
-pub fn Rusage::ixrss(Self) -> Int
-pub fn Rusage::majflt(Self) -> Int
-pub fn Rusage::maxrss(Self) -> Int
-pub fn Rusage::minflt(Self) -> Int
-pub fn Rusage::msgrcv(Self) -> Int
-pub fn Rusage::msgsnd(Self) -> Int
-pub fn Rusage::nivcsw(Self) -> Int
-pub fn Rusage::nsignals(Self) -> Int
-pub fn Rusage::nswap(Self) -> Int
-pub fn Rusage::nvcsw(Self) -> Int
-pub fn Rusage::oublock(Self) -> Int
+pub fn Rusage::idrss(Self) -> Int32
+pub fn Rusage::inblock(Self) -> Int32
+pub fn Rusage::isrss(Self) -> Int32
+pub fn Rusage::ixrss(Self) -> Int32
+pub fn Rusage::majflt(Self) -> Int32
+pub fn Rusage::maxrss(Self) -> Int32
+pub fn Rusage::minflt(Self) -> Int32
+pub fn Rusage::msgrcv(Self) -> Int32
+pub fn Rusage::msgsnd(Self) -> Int32
+pub fn Rusage::nivcsw(Self) -> Int32
+pub fn Rusage::nsignals(Self) -> Int32
+pub fn Rusage::nswap(Self) -> Int32
+pub fn Rusage::nvcsw(Self) -> Int32
+pub fn Rusage::oublock(Self) -> Int32
 pub fn Rusage::stime(Self) -> Timeval
 pub fn Rusage::utime(Self) -> Timeval
 
@@ -801,6 +931,7 @@ type RwLock
 pub fn RwLock::new() -> Self raise Errno
 pub fn RwLock::rdlock(Self) -> Unit
 pub fn RwLock::rdunlock(Self) -> Unit
+pub fn RwLock::share(Self) -> Self
 pub fn RwLock::tryrdlock(Self) -> Unit raise Errno
 pub fn RwLock::trywrlock(Self) -> Unit raise Errno
 pub fn RwLock::wrlock(Self) -> Unit
@@ -811,13 +942,16 @@ type Scandir
 pub fn Scandir::next(Self) -> Dirent raise Errno
 
 type Sem
-pub fn Sem::new(UInt) -> Self raise Errno
+pub fn Sem::new(UInt32) -> Self raise Errno
 pub fn Sem::post(Self) -> Unit
+pub fn Sem::share(Self) -> Self
 pub fn Sem::trywait(Self) -> Unit raise Errno
 pub fn Sem::wait(Self) -> Unit
 pub impl Share for Sem
 
 type Shutdown
+pub fn Shutdown::to_req(Self) -> Req
+pub fn Shutdown::type_(Self) -> ReqType
 pub impl ToReq for Shutdown
 
 type Signal
@@ -844,20 +978,29 @@ pub fn SockType::raw() -> Self
 pub fn SockType::stream() -> Self
 
 type Sockaddr
-pub impl ToJson for Sockaddr
+pub fn Sockaddr::ip_name(Self) -> Bytes raise Errno
+pub fn Sockaddr::of_sockaddr(Self) -> Self?
+pub fn Sockaddr::to_sockaddr(Self) -> Self
+pub impl @json.ToJson for Sockaddr
 pub impl ToSockaddr for Sockaddr
 
 type SockaddrIn
 pub fn SockaddrIn::addr(Self) -> InAddr
+pub fn SockaddrIn::ip_name(Self) -> Bytes raise Errno
+pub fn SockaddrIn::of_sockaddr(Sockaddr) -> Self?
 pub fn SockaddrIn::port(Self) -> UInt16
-pub impl ToJson for SockaddrIn
+pub fn SockaddrIn::to_sockaddr(Self) -> Sockaddr
+pub impl @json.ToJson for SockaddrIn
 pub impl ToSockaddr for SockaddrIn
 
 type SockaddrIn6
 pub fn SockaddrIn6::addr(Self) -> In6Addr
+pub fn SockaddrIn6::ip_name(Self) -> Bytes raise Errno
+pub fn SockaddrIn6::of_sockaddr(Sockaddr) -> Self?
 pub fn SockaddrIn6::port(Self) -> UInt16
 pub fn SockaddrIn6::scope_id(Self) -> IfIndex
-pub impl ToJson for SockaddrIn6
+pub fn SockaddrIn6::to_sockaddr(Self) -> Sockaddr
+pub impl @json.ToJson for SockaddrIn6
 pub impl ToSockaddr for SockaddrIn6
 
 type Stat
@@ -909,16 +1052,31 @@ pub fn StdioContainer::inherit_file(File) -> Self
 pub fn StdioContainer::inherit_stream(Stream) -> Self
 
 type Stream
+pub fn Stream::close(Self, () -> Unit) -> Unit
+pub fn Stream::fileno(Self) -> OsFd raise Errno
+pub fn Stream::get_recv_buffer_size(Self) -> Int32 raise Errno
+pub fn Stream::get_send_buffer_size(Self) -> Int32 raise Errno
+pub fn Stream::is_closing(Self) -> Bool
 pub fn Stream::is_readable(Self) -> Bool
 pub fn Stream::is_writable(Self) -> Bool
-pub fn Stream::read_start(Self, (Handle, Int) -> BytesView, (Self, Int, BytesView) -> Unit, (Self, Errno) -> Unit) -> Unit raise Errno
+pub fn Stream::listen(Self, Int32, (Self) -> Unit, (Self, Errno) -> Unit) -> Unit raise Errno
+pub fn Stream::loop_(Self) -> Loop
+pub fn Stream::of_handle(Handle) -> Self
+pub fn Stream::of_stream(Self) -> Self
+pub fn Stream::os_sock(Self) -> OsSock raise Errno
+pub fn Stream::read_start(Self, (Handle, Int32) -> BytesView, (Self, Int32, BytesView) -> Unit, (Self, Errno) -> Unit) -> Unit raise Errno
 pub fn Stream::read_stop(Self) -> Unit raise Errno
+pub fn Stream::set_blocking(Self, Bool) -> Unit raise Errno
+pub fn Stream::set_recv_buffer_size(Self, Int32) -> Unit raise Errno
+pub fn Stream::set_send_buffer_size(Self, Int32) -> Unit raise Errno
 pub fn Stream::shutdown(Self, () -> Unit, (Errno) -> Unit) -> Shutdown raise Errno
 pub fn Stream::to_handle(Self) -> Handle
+pub fn Stream::to_stream(Self) -> Self
 pub fn Stream::try_write(Self, Array[BytesView], () -> Unit, (Errno) -> Unit) -> Write raise Errno
 pub fn Stream::try_write2(Self, Array[BytesView], Self, () -> Unit, (Errno) -> Unit) -> Write raise Errno
 pub fn Stream::write(Self, Array[BytesView], () -> Unit, (Errno) -> Unit) -> Write raise Errno
 pub fn Stream::write2(Self, Array[BytesView], Self, () -> Unit, (Errno) -> Unit) -> Write raise Errno
+pub fn Stream::write_queue_size(Self) -> UInt64
 pub impl ToHandle for Stream
 pub impl ToStream for Stream
 
@@ -932,19 +1090,42 @@ pub(all) enum Sync {
 
 type Tcp
 pub fn[Sockaddr : ToSockaddr] Tcp::bind(Self, Sockaddr, TcpBindFlags) -> Unit raise Errno
+pub fn Tcp::close(Self, () -> Unit) -> Unit
 pub fn Tcp::close_reset(Self, () -> Unit) -> Unit raise Errno
 pub fn[Sockaddr : ToSockaddr] Tcp::connect(Self, Sockaddr, () -> Unit, (Errno) -> Unit) -> Connect raise Errno
+pub fn Tcp::fileno(Self) -> OsFd raise Errno
+pub fn Tcp::get_recv_buffer_size(Self) -> Int32 raise Errno
+pub fn Tcp::get_send_buffer_size(Self) -> Int32 raise Errno
 pub fn Tcp::getpeername(Self) -> Sockaddr raise Errno
 pub fn Tcp::getsockname(Self) -> Sockaddr raise Errno
-pub fn Tcp::keepalive(Self, Bool, delay? : UInt) -> Unit raise Errno
-pub fn Tcp::keepalive_ex(Self, Bool, idle~ : UInt, interval~ : UInt, count~ : UInt) -> Unit raise Errno
+pub fn Tcp::is_closing(Self) -> Bool
+pub fn Tcp::is_readable(Self) -> Bool
+pub fn Tcp::is_writable(Self) -> Bool
+pub fn Tcp::keepalive(Self, Bool, delay? : UInt32) -> Unit raise Errno
+pub fn Tcp::keepalive_ex(Self, Bool, idle~ : UInt32, interval~ : UInt32, count~ : UInt32) -> Unit raise Errno
+pub fn Tcp::listen(Self, Int32, (Self) -> Unit, (Self, Errno) -> Unit) -> Unit raise Errno
+pub fn Tcp::loop_(Self) -> Loop
 pub fn Tcp::new(Loop) -> Self raise Errno
 pub fn Tcp::new_ex(Loop, AddressFamily) -> Self raise Errno
 pub fn Tcp::nodelay(Self, Bool) -> Unit raise Errno
+pub fn Tcp::of_handle(Handle) -> Self
+pub fn Tcp::of_stream(Stream) -> Self
 pub fn Tcp::open(Self, OsSock) -> Unit raise Errno
+pub fn Tcp::os_sock(Self) -> OsSock raise Errno
+pub fn Tcp::read_start(Self, (Self, Int32) -> BytesView, (Self, Int32, BytesView) -> Unit, (Self, Errno) -> Unit) -> Unit raise Errno
+pub fn Tcp::read_stop(Self) -> Unit raise Errno
+pub fn Tcp::set_blocking(Self, Bool) -> Unit raise Errno
+pub fn Tcp::set_recv_buffer_size(Self, Int32) -> Unit raise Errno
+pub fn Tcp::set_send_buffer_size(Self, Int32) -> Unit raise Errno
+pub fn Tcp::shutdown(Self, () -> Unit, (Errno) -> Unit) -> Shutdown raise Errno
 pub fn Tcp::simultaneous_accepts(Self, Bool) -> Unit raise Errno
+pub fn Tcp::to_handle(Self) -> Handle
+pub fn Tcp::to_stream(Self) -> Stream
+pub fn Tcp::try_write(Self, Array[BytesView], () -> Unit, (Errno) -> Unit) -> Write raise Errno
 pub fn[Stream : ToStream] Tcp::try_write2(Self, Array[BytesView], Stream, () -> Unit, (Errno) -> Unit) -> Write raise Errno
+pub fn Tcp::write(Self, Array[BytesView], () -> Unit, (Errno) -> Unit) -> Write raise Errno
 pub fn[Stream : ToStream] Tcp::write2(Self, Array[BytesView], Stream, () -> Unit, (Errno) -> Unit) -> Write raise Errno
+pub fn Tcp::write_queue_size(Self) -> UInt64
 pub impl ToHandle for Tcp
 pub impl ToStream for Tcp
 
@@ -963,6 +1144,7 @@ pub fn Thread::self() -> Self raise Errno
 pub fn Thread::set_affinity(Self, CpuSet) -> Unit raise Errno
 pub fn Thread::set_name(Bytes) -> Unit raise Errno
 pub fn Thread::set_priority(Self, ThreadPriority) -> Unit raise Errno
+pub fn Thread::share(Self) -> Self
 pub impl Eq for Thread
 pub impl Share for Thread
 
@@ -975,16 +1157,27 @@ pub enum ThreadPriority {
 }
 
 type Timer
+pub fn Timer::close(Self, () -> Unit) -> Unit
+pub fn Timer::fileno(Self) -> OsFd raise Errno
 pub fn Timer::get_due_in(Self) -> UInt64
+pub fn Timer::get_recv_buffer_size(Self) -> Int32 raise Errno
 pub fn Timer::get_repeat(Self) -> UInt64
+pub fn Timer::get_send_buffer_size(Self) -> Int32 raise Errno
+pub fn Timer::is_closing(Self) -> Bool
+pub fn Timer::loop_(Self) -> Loop
 pub fn Timer::new(Loop) -> Self raise Errno
+pub fn Timer::of_handle(Handle) -> Self
+pub fn Timer::os_sock(Self) -> OsSock raise Errno
+pub fn Timer::set_recv_buffer_size(Self, Int32) -> Unit raise Errno
 pub fn Timer::set_repeat(Self, UInt64) -> Unit
+pub fn Timer::set_send_buffer_size(Self, Int32) -> Unit raise Errno
 pub fn Timer::start(Self, timeout~ : UInt64, repeat~ : UInt64, (Self) -> Unit) -> Unit raise Errno
 pub fn Timer::stop(Self) -> Unit raise Errno
+pub fn Timer::to_handle(Self) -> Handle
 pub impl ToHandle for Timer
 
 pub struct Timespec64(FixedArray[Int64])
-pub fn Timespec64::nsec(Self) -> Int
+pub fn Timespec64::nsec(Self) -> Int32
 pub fn Timespec64::sec(Self) -> Int64
 
 pub struct Timeval {
@@ -994,15 +1187,38 @@ pub struct Timeval {
 
 pub struct Timeval64(FixedArray[Int64])
 pub fn Timeval64::sec(Self) -> Int64
-pub fn Timeval64::usec(Self) -> Int
+pub fn Timeval64::usec(Self) -> Int32
 
 type Tty
+pub fn Tty::close(Self, () -> Unit) -> Unit
+pub fn Tty::fileno(Self) -> OsFd raise Errno
+pub fn Tty::get_recv_buffer_size(Self) -> Int32 raise Errno
+pub fn Tty::get_send_buffer_size(Self) -> Int32 raise Errno
 pub fn Tty::get_vterm_state() -> Unit raise Errno
-pub fn Tty::get_winsize(Self) -> (Int, Int) raise Errno
+pub fn Tty::get_winsize(Self) -> (Int32, Int32) raise Errno
+pub fn Tty::is_closing(Self) -> Bool
+pub fn Tty::is_readable(Self) -> Bool
+pub fn Tty::is_writable(Self) -> Bool
+pub fn Tty::listen(Self, Int32, (Self) -> Unit, (Self, Errno) -> Unit) -> Unit raise Errno
+pub fn Tty::loop_(Self) -> Loop
 pub fn Tty::new(Loop, File) -> Self raise Errno
+pub fn Tty::of_handle(Handle) -> Self
+pub fn Tty::of_stream(Stream) -> Self
+pub fn Tty::os_sock(Self) -> OsSock raise Errno
+pub fn Tty::read_start(Self, (Self, Int32) -> BytesView, (Self, Int32, BytesView) -> Unit, (Self, Errno) -> Unit) -> Unit raise Errno
+pub fn Tty::read_stop(Self) -> Unit raise Errno
 pub fn Tty::reset_mode() -> Unit raise Errno
+pub fn Tty::set_blocking(Self, Bool) -> Unit raise Errno
 pub fn Tty::set_mode(Self, TtyMode) -> Unit raise Errno
+pub fn Tty::set_recv_buffer_size(Self, Int32) -> Unit raise Errno
+pub fn Tty::set_send_buffer_size(Self, Int32) -> Unit raise Errno
 pub fn Tty::set_vterm_state(TtyVtermState) -> Unit
+pub fn Tty::shutdown(Self, () -> Unit, (Errno) -> Unit) -> Shutdown raise Errno
+pub fn Tty::to_handle(Self) -> Handle
+pub fn Tty::to_stream(Self) -> Stream
+pub fn Tty::try_write(Self, Array[BytesView], () -> Unit, (Errno) -> Unit) -> Write raise Errno
+pub fn Tty::write(Self, Array[BytesView], () -> Unit, (Errno) -> Unit) -> Write raise Errno
+pub fn Tty::write_queue_size(Self) -> UInt64
 pub impl ToHandle for Tty
 pub impl ToStream for Tty
 
@@ -1021,26 +1237,37 @@ pub fn TtyVtermState::unsupported() -> Self
 
 type Udp
 pub fn[Sockaddr : ToSockaddr] Udp::bind(Self, Sockaddr, UdpFlags) -> Unit raise Errno
+pub fn Udp::close(Self, () -> Unit) -> Unit
 pub fn[Sockaddr : ToSockaddr] Udp::connect(Self, Sockaddr) -> Unit raise Errno
+pub fn Udp::fileno(Self) -> OsFd raise Errno
+pub fn Udp::get_recv_buffer_size(Self) -> Int32 raise Errno
+pub fn Udp::get_send_buffer_size(Self) -> Int32 raise Errno
 pub fn Udp::get_send_queue_count(Self) -> UInt64
 pub fn Udp::get_send_queue_size(Self) -> UInt64
 pub fn Udp::getpeername(Self) -> Sockaddr raise Errno
 pub fn Udp::getsockname(Self) -> Sockaddr raise Errno
+pub fn Udp::is_closing(Self) -> Bool
+pub fn Udp::loop_(Self) -> Loop
 pub fn Udp::new(Loop) -> Self raise Errno
 pub fn Udp::new_ex(Loop, AddressFamily, UdpFlags) -> Self raise Errno
+pub fn Udp::of_handle(Handle) -> Self
 pub fn Udp::open(Self, OsSock) -> Unit raise Errno
-pub fn Udp::recv_start(Self, (Handle, Int) -> BytesView, (Self, Int, BytesView, Sockaddr, UdpFlags) -> Unit, (Self, Errno) -> Unit) -> Unit raise Errno
+pub fn Udp::os_sock(Self) -> OsSock raise Errno
+pub fn Udp::recv_start(Self, (Handle, Int32) -> BytesView, (Self, Int32, BytesView, Sockaddr, UdpFlags) -> Unit, (Self, Errno) -> Unit) -> Unit raise Errno
 pub fn Udp::recv_stop(Self) -> Unit raise Errno
 pub fn[Sockaddr : ToSockaddr] Udp::send(Self, Array[BytesView], () -> Unit, (Errno) -> Unit, addr? : Sockaddr) -> UdpSend raise Errno
 pub fn Udp::set_broadcast(Self, Bool) -> Unit raise Errno
 pub fn Udp::set_membership(Self, Bytes, Bytes, Membership) -> Unit raise Errno
 pub fn Udp::set_multicast_interface(Self, Bytes) -> Unit raise Errno
 pub fn Udp::set_multicast_loop(Self, Bool) -> Unit raise Errno
-pub fn Udp::set_multicast_ttl(Self, Int) -> Unit raise Errno
+pub fn Udp::set_multicast_ttl(Self, Int32) -> Unit raise Errno
+pub fn Udp::set_recv_buffer_size(Self, Int32) -> Unit raise Errno
+pub fn Udp::set_send_buffer_size(Self, Int32) -> Unit raise Errno
 pub fn Udp::set_source_membership(Self, Bytes, Bytes, Bytes, Membership) -> Unit raise Errno
-pub fn Udp::set_ttl(Self, Int) -> Unit raise Errno
-pub fn[Sockaddr : ToSockaddr] Udp::try_send(Self, Array[BytesView], addr? : Sockaddr) -> Int raise Errno
-pub fn[T : ToSockaddr] Udp::try_send2(Self, Array[(Array[BytesView], T?)], UdpFlags) -> Int raise Errno
+pub fn Udp::set_ttl(Self, Int32) -> Unit raise Errno
+pub fn Udp::to_handle(Self) -> Handle
+pub fn[Sockaddr : ToSockaddr] Udp::try_send(Self, Array[BytesView], addr? : Sockaddr) -> Int32 raise Errno
+pub fn[T : ToSockaddr] Udp::try_send2(Self, Array[(Array[BytesView], T?)], UdpFlags) -> Int32 raise Errno
 pub fn Udp::using_recvmmsg(Self) -> Bool
 pub impl ToHandle for Udp
 
@@ -1048,6 +1275,8 @@ type UdpFlags
 pub fn UdpFlags::new(ipv6_only? : Bool, partial? : Bool, reuse_addr? : Bool, mmsg_chunk? : Bool, mmsg_free? : Bool, linux_recv_err? : Bool, reuse_port? : Bool, recvmmsg? : Bool) -> Self
 
 type UdpSend
+pub fn UdpSend::to_req(Self) -> Req
+pub fn UdpSend::type_(Self) -> ReqType
 pub impl ToReq for UdpSend
 
 pub(all) struct Uid(UInt64)
@@ -1059,67 +1288,71 @@ pub fn Utsname::sysname(Self) -> BytesView
 pub fn Utsname::version(Self) -> BytesView
 
 type Version
-pub fn Version::major(Self) -> Int
-pub fn Version::minor(Self) -> Int
-pub fn Version::patch(Self) -> Int
+pub fn Version::major(Self) -> Int32
+pub fn Version::minor(Self) -> Int32
+pub fn Version::patch(Self) -> Int32
 pub fn Version::suffix(Self) -> Bytes
 pub fn Version::to_bytes(Self) -> Bytes
 
 type Work
+pub fn Work::cancel(Self) -> Unit raise Errno
+pub fn Work::to_req(Self) -> Req
+pub fn Work::type_(Self) -> ReqType
 pub impl Cancelable for Work
 pub impl ToReq for Work
 
 type Write
+pub fn Write::to_req(Self) -> Req
+pub fn Write::type_(Self) -> ReqType
 pub impl ToReq for Write
 
 // Type aliases
 
 // Traits
 pub trait Cancelable : ToReq {
-  cancel(Self) -> Unit raise Errno
+  fn cancel(Self) -> Unit raise Errno
 }
 
 pub trait Share {
-  share(Self) -> Self
+  fn share(Self) -> Self
 }
 
 pub trait ToHandle {
-  to_handle(Self) -> Handle
-  of_handle(Handle) -> Self
-  close(Self, () -> Unit) -> Unit
-  is_closing(Self) -> Bool
-  loop_(Self) -> Loop
-  fileno(Self) -> OsFd raise Errno
-  os_sock(Self) -> OsSock raise Errno
-  get_send_buffer_size(Self) -> Int raise Errno
-  set_send_buffer_size(Self, Int) -> Unit raise Errno
-  get_recv_buffer_size(Self) -> Int raise Errno
-  set_recv_buffer_size(Self, Int) -> Unit raise Errno
+  fn to_handle(Self) -> Handle
+  fn of_handle(Handle) -> Self
+  fn close(Self, () -> Unit) -> Unit
+  fn is_closing(Self) -> Bool
+  fn loop_(Self) -> Loop
+  fn fileno(Self) -> OsFd raise Errno
+  fn os_sock(Self) -> OsSock raise Errno
+  fn get_send_buffer_size(Self) -> Int32 raise Errno
+  fn set_send_buffer_size(Self, Int32) -> Unit raise Errno
+  fn get_recv_buffer_size(Self) -> Int32 raise Errno
+  fn set_recv_buffer_size(Self, Int32) -> Unit raise Errno
 }
 
 pub trait ToReq {
-  to_req(Self) -> Req
-  type_(Self) -> ReqType
+  fn to_req(Self) -> Req
+  fn type_(Self) -> ReqType
 }
 
-pub trait ToSockaddr : ToJson {
-  to_sockaddr(Self) -> Sockaddr
-  of_sockaddr(Sockaddr) -> Self?
-  ip_name(Self) -> Bytes raise Errno
+pub trait ToSockaddr : @json.ToJson {
+  fn to_sockaddr(Self) -> Sockaddr
+  fn of_sockaddr(Sockaddr) -> Self?
+  fn ip_name(Self) -> Bytes raise Errno
 }
 
 pub trait ToStream : ToHandle {
-  to_stream(Self) -> Stream
-  of_stream(Stream) -> Self
-  read_start(Self, (Self, Int) -> BytesView, (Self, Int, BytesView) -> Unit, (Self, Errno) -> Unit) -> Unit raise Errno
-  read_stop(Self) -> Unit raise Errno
-  write(Self, Array[BytesView], () -> Unit, (Errno) -> Unit) -> Write raise Errno
-  try_write(Self, Array[BytesView], () -> Unit, (Errno) -> Unit) -> Write raise Errno
-  listen(Self, Int, (Self) -> Unit, (Self, Errno) -> Unit) -> Unit raise Errno
-  is_readable(Self) -> Bool
-  is_writable(Self) -> Bool
-  shutdown(Self, () -> Unit, (Errno) -> Unit) -> Shutdown raise Errno
-  set_blocking(Self, Bool) -> Unit raise Errno
-  write_queue_size(Self) -> UInt64
+  fn to_stream(Self) -> Stream
+  fn of_stream(Stream) -> Self
+  fn read_start(Self, (Self, Int32) -> BytesView, (Self, Int32, BytesView) -> Unit, (Self, Errno) -> Unit) -> Unit raise Errno
+  fn read_stop(Self) -> Unit raise Errno
+  fn write(Self, Array[BytesView], () -> Unit, (Errno) -> Unit) -> Write raise Errno
+  fn try_write(Self, Array[BytesView], () -> Unit, (Errno) -> Unit) -> Write raise Errno
+  fn listen(Self, Int32, (Self) -> Unit, (Self, Errno) -> Unit) -> Unit raise Errno
+  fn is_readable(Self) -> Bool
+  fn is_writable(Self) -> Bool
+  fn shutdown(Self, () -> Unit, (Errno) -> Unit) -> Shutdown raise Errno
+  fn set_blocking(Self, Bool) -> Unit raise Errno
+  fn write_queue_size(Self) -> UInt64
 }
-

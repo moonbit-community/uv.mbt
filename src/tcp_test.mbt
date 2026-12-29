@@ -130,10 +130,10 @@ test "tcp" {
 
 ///|
 test "Tcp::getsockname" {
-  let uv = Loop::new()
-  let server = Tcp::new(uv)
-  let addr = ip4_addr(b"127.0.0.1", 0)
-  server.bind(addr, TcpBindFlags::new())
+  let uv = @uv.Loop::new()
+  let server = @uv.Tcp::new(uv)
+  let addr = @uv.ip4_addr(b"127.0.0.1", 0)
+  server.bind(addr, @uv.TcpBindFlags::new())
   @assert.eq(server.getsockname().ip_name(), b"127.0.0.1")
   server.close(() => ())
   uv.run(Default)
@@ -142,10 +142,10 @@ test "Tcp::getsockname" {
 
 ///|
 test "Tcp::nodelay" {
-  let uv = Loop::new()
-  let server = Tcp::new(uv)
-  let addr = ip4_addr(b"127.0.0.1", 0)
-  server.bind(addr, TcpBindFlags::new())
+  let uv = @uv.Loop::new()
+  let server = @uv.Tcp::new(uv)
+  let addr = @uv.ip4_addr(b"127.0.0.1", 0)
+  server.bind(addr, @uv.TcpBindFlags::new())
   server.nodelay(true)
   server.close(() => ())
   uv.run(Default)
@@ -154,10 +154,10 @@ test "Tcp::nodelay" {
 
 ///|
 test "Tcp::keepalive" {
-  let uv = Loop::new()
-  let server = Tcp::new(uv)
-  let addr = ip4_addr(b"127.0.0.1", 0)
-  server.bind(addr, TcpBindFlags::new())
+  let uv = @uv.Loop::new()
+  let server = @uv.Tcp::new(uv)
+  let addr = @uv.ip4_addr(b"127.0.0.1", 0)
+  server.bind(addr, @uv.TcpBindFlags::new())
   server.keepalive(true, delay=60U)
   server.close(() => ())
   uv.run(Default)
@@ -168,10 +168,10 @@ test "Tcp::keepalive" {
 test "Tcp::keepalive_ex" {
   let version = @uv.version()
   guard version.major() >= 1 && version.minor() >= 52 else { return }
-  let uv = Loop::new()
-  let server = Tcp::new(uv)
-  let addr = ip4_addr(b"127.0.0.1", 0)
-  server.bind(addr, TcpBindFlags::new())
+  let uv = @uv.Loop::new()
+  let server = @uv.Tcp::new(uv)
+  let addr = @uv.ip4_addr(b"127.0.0.1", 0)
+  server.bind(addr, @uv.TcpBindFlags::new())
   server.keepalive_ex(true, idle=60U, interval=10U, count=5U)
   server.close(() => ())
   uv.run(Default)
@@ -180,15 +180,15 @@ test "Tcp::keepalive_ex" {
 
 ///|
 test "Tcp::close_reset" {
-  let uv = Loop::new()
-  let server = Tcp::new(uv)
-  let addr = ip4_addr(b"127.0.0.1", 8545)
+  let uv = @uv.Loop::new()
+  let server = @uv.Tcp::new(uv)
+  let addr = @uv.ip4_addr(b"127.0.0.1", 8545)
   let errors : Array[Error] = []
-  server.bind(addr, TcpBindFlags::new())
+  server.bind(addr, @uv.TcpBindFlags::new())
   server.listen(
     128,
     _ => {
-      let client = Tcp::new(uv) catch {
+      let client = @uv.Tcp::new(uv) catch {
         e => {
           errors.push(e)
           server.close(() => ())
@@ -258,7 +258,7 @@ test "Tcp::close_reset" {
       server.close(() => ())
     }
   }
-  let client = Tcp::new(uv)
+  let client = @uv.Tcp::new(uv)
   try
     client.connect(
       addr,
@@ -329,10 +329,10 @@ test "Tcp::close_reset" {
 
 ///|
 test "Tcp::simultaneous_accepts" {
-  let uv = Loop::new()
-  let server = Tcp::new(uv)
-  let addr = ip4_addr(b"127.0.0.1", 0)
-  server.bind(addr, TcpBindFlags::new())
+  let uv = @uv.Loop::new()
+  let server = @uv.Tcp::new(uv)
+  let addr = @uv.ip4_addr(b"127.0.0.1", 0)
+  server.bind(addr, @uv.TcpBindFlags::new())
   server.simultaneous_accepts(true)
   server.simultaneous_accepts(false)
   server.close(() => ())
@@ -343,9 +343,9 @@ test "Tcp::simultaneous_accepts" {
 ///|
 test "Tcp::new_ex" {
   let uv = @uv.Loop::new()
-  let ipv4_tcp = @uv.Tcp::new_ex(uv, AddressFamily::Inet)
+  let ipv4_tcp = @uv.Tcp::new_ex(uv, @uv.AddressFamily::Inet)
   ipv4_tcp.close(() => ())
-  let ipv6_tcp = @uv.Tcp::new_ex(uv, AddressFamily::Inet6)
+  let ipv6_tcp = @uv.Tcp::new_ex(uv, @uv.AddressFamily::Inet6)
   ipv6_tcp.close(() => ())
   uv.run(Default)
   uv.close()

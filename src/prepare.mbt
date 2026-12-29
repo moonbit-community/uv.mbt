@@ -16,17 +16,17 @@
 type Prepare
 
 ///|
-pub impl ToHandle for Prepare with to_handle(prepare : Prepare) -> Handle = "%identity"
+pub impl ToHandle for Prepare with fn to_handle(prepare : Prepare) -> Handle = "%identity"
 
 ///|
-pub impl ToHandle for Prepare with of_handle(handle : Handle) -> Prepare = "%identity"
+pub impl ToHandle for Prepare with fn of_handle(handle : Handle) -> Prepare = "%identity"
 
 ///|
 extern "c" fn uv_prepare_make() -> Prepare = "moonbit_uv_prepare_make"
 
 ///|
 #owned(uv, prepare)
-extern "c" fn uv_prepare_init(uv : Loop, prepare : Prepare) -> Int = "moonbit_uv_prepare_init"
+extern "c" fn uv_prepare_init(uv : Loop, prepare : Prepare) -> Int32 = "moonbit_uv_prepare_init"
 
 ///|
 pub fn Prepare::new(self : Loop) -> Prepare raise Errno {
@@ -43,11 +43,11 @@ pub fn Prepare::new(self : Loop) -> Prepare raise Errno {
 extern "c" fn uv_prepare_start(
   prepare : Prepare,
   cb : (Prepare) -> Unit,
-) -> Int = "moonbit_uv_prepare_start"
+) -> Int32 = "moonbit_uv_prepare_start"
 
 ///|
 #owned(prepare)
-extern "c" fn uv_prepare_stop(prepare : Prepare) -> Int = "moonbit_uv_prepare_stop"
+extern "c" fn uv_prepare_stop(prepare : Prepare) -> Int32 = "moonbit_uv_prepare_stop"
 
 ///|
 pub fn Prepare::start(

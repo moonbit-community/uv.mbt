@@ -13,10 +13,9 @@
 // limitations under the License.
 
 ///|
-fn moonbit_get_cli_args() -> FixedArray[Bytes] = "$moonbit.get_cli_args"
-
-///|
-let argv : FixedArray[Bytes] = moonbit_get_cli_args()
+let argv : FixedArray[Bytes] = FixedArray::from_iter(
+  @env.args().iter().map(string_to_wtf8),
+)
 
 ///|
 #owned(argv)
@@ -44,7 +43,7 @@ pub fn args() -> FixedArray[Bytes] {
 
 ///|
 #owned(buffer)
-extern "c" fn uv_get_process_title(buffer : FixedArray[Byte]) -> Int = "moonbit_uv_get_process_title"
+extern "c" fn uv_get_process_title(buffer : FixedArray[Byte]) -> Int32 = "moonbit_uv_get_process_title"
 
 ///|
 pub fn get_process_title() -> Bytes raise {
@@ -69,7 +68,7 @@ pub fn get_process_title() -> Bytes raise {
 
 ///|
 #owned(title)
-extern "c" fn uv_set_process_title(title : Bytes) -> Int = "moonbit_uv_set_process_title"
+extern "c" fn uv_set_process_title(title : Bytes) -> Int32 = "moonbit_uv_set_process_title"
 
 ///|
 pub fn set_process_title(title : Bytes) -> Unit raise Errno {

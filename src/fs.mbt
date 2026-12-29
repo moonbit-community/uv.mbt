@@ -16,7 +16,7 @@
 type Fs
 
 ///|
-pub impl ToReq for Fs with to_req(self : Fs) -> Req = "%identity"
+pub impl ToReq for Fs with fn to_req(self : Fs) -> Req = "%identity"
 
 ///|
 extern "c" fn uv_fs_make() -> Fs = "moonbit_uv_fs_make"
@@ -26,7 +26,7 @@ extern "c" fn uv_fs_make() -> Fs = "moonbit_uv_fs_make"
 extern "c" fn uv_fs_req_cleanup(req : Fs) = "moonbit_uv_fs_req_cleanup"
 
 ///|
-struct OpenFlags(Int)
+struct OpenFlags(Int32)
 
 ///|
 pub(all) enum AccessHint {
@@ -57,14 +57,14 @@ pub(all) enum Sync {
 /// ```
 pub fn OpenFlags::read_only(
   access_hint? : AccessHint,
-  direct? : Bool = false,
-  directory? : Bool = false,
-  exclusive_lock? : Bool = false,
-  filemap? : Bool = false,
-  noatime? : Bool = false,
-  nofollow? : Bool = false,
-  nonblock? : Bool = false,
-  symlink? : Bool = false,
+  direct~ : Bool = false,
+  directory~ : Bool = false,
+  exclusive_lock~ : Bool = false,
+  filemap~ : Bool = false,
+  noatime~ : Bool = false,
+  nofollow~ : Bool = false,
+  nonblock~ : Bool = false,
+  symlink~ : Bool = false,
 ) -> OpenFlags {
   let mut flags = fs_O_RDONLY
   match access_hint {
@@ -132,17 +132,17 @@ pub fn OpenFlags::read_only(
 /// uv.close()
 /// ```
 pub fn OpenFlags::write_only(
-  append? : Bool = false,
-  create? : Bool = false,
-  direct? : Bool = false,
-  exclusive? : Bool = false,
-  exclusive_lock? : Bool = false,
-  filemap? : Bool = false,
-  nofollow? : Bool = false,
-  nonblock? : Bool = false,
+  append~ : Bool = false,
+  create~ : Bool = false,
+  direct~ : Bool = false,
+  exclusive~ : Bool = false,
+  exclusive_lock~ : Bool = false,
+  filemap~ : Bool = false,
+  nofollow~ : Bool = false,
+  nonblock~ : Bool = false,
   sync? : Sync,
-  temporary? : Bool = false,
-  truncate? : Bool = false,
+  temporary~ : Bool = false,
+  truncate~ : Bool = false,
 ) -> OpenFlags {
   let mut flags = fs_O_WRONLY
   if append {
@@ -217,20 +217,20 @@ pub fn OpenFlags::write_only(
 /// ```
 pub fn OpenFlags::read_write(
   access_hint? : AccessHint,
-  append? : Bool = false,
-  create? : Bool = false,
-  direct? : Bool = false,
-  exclusive? : Bool = false,
-  exclusive_lock? : Bool = false,
-  filemap? : Bool = false,
-  noatime? : Bool = false,
-  noctty? : Bool = false,
-  nofollow? : Bool = false,
-  nonblock? : Bool = false,
-  symlink? : Bool = false,
+  append~ : Bool = false,
+  create~ : Bool = false,
+  direct~ : Bool = false,
+  exclusive~ : Bool = false,
+  exclusive_lock~ : Bool = false,
+  filemap~ : Bool = false,
+  noatime~ : Bool = false,
+  noctty~ : Bool = false,
+  nofollow~ : Bool = false,
+  nonblock~ : Bool = false,
+  symlink~ : Bool = false,
   sync? : Sync,
-  temporary? : Bool = false,
-  truncate? : Bool = false,
+  temporary~ : Bool = false,
+  truncate~ : Bool = false,
 ) -> OpenFlags {
   let mut flags = fs_O_RDWR
   if append {
@@ -286,130 +286,130 @@ pub fn OpenFlags::read_write(
 }
 
 ///|
-extern "c" fn uv_fs_O_APPEND() -> Int = "moonbit_uv_fs_O_APPEND"
+extern "c" fn uv_fs_O_APPEND() -> Int32 = "moonbit_uv_fs_O_APPEND"
 
 ///|
-let fs_O_APPEND : Int = uv_fs_O_APPEND()
+let fs_O_APPEND : Int32 = uv_fs_O_APPEND()
 
 ///|
-extern "c" fn uv_fs_O_CREAT() -> Int = "moonbit_uv_fs_O_CREAT"
+extern "c" fn uv_fs_O_CREAT() -> Int32 = "moonbit_uv_fs_O_CREAT"
 
 ///|
-let fs_O_CREAT : Int = uv_fs_O_CREAT()
+let fs_O_CREAT : Int32 = uv_fs_O_CREAT()
 
 ///|
-extern "c" fn uv_fs_O_DIRECT() -> Int = "moonbit_uv_fs_O_DIRECT"
+extern "c" fn uv_fs_O_DIRECT() -> Int32 = "moonbit_uv_fs_O_DIRECT"
 
 ///|
-let fs_O_DIRECT : Int = uv_fs_O_DIRECT()
+let fs_O_DIRECT : Int32 = uv_fs_O_DIRECT()
 
 ///|
-extern "c" fn uv_fs_O_DIRECTORY() -> Int = "moonbit_uv_fs_O_DIRECTORY"
+extern "c" fn uv_fs_O_DIRECTORY() -> Int32 = "moonbit_uv_fs_O_DIRECTORY"
 
 ///|
-let fs_O_DIRECTORY : Int = uv_fs_O_DIRECTORY()
+let fs_O_DIRECTORY : Int32 = uv_fs_O_DIRECTORY()
 
 ///|
-extern "c" fn uv_fs_O_DSYNC() -> Int = "moonbit_uv_fs_O_DSYNC"
+extern "c" fn uv_fs_O_DSYNC() -> Int32 = "moonbit_uv_fs_O_DSYNC"
 
 ///|
-let fs_O_DSYNC : Int = uv_fs_O_DSYNC()
+let fs_O_DSYNC : Int32 = uv_fs_O_DSYNC()
 
 ///|
-extern "c" fn uv_fs_O_EXCL() -> Int = "moonbit_uv_fs_O_EXCL"
+extern "c" fn uv_fs_O_EXCL() -> Int32 = "moonbit_uv_fs_O_EXCL"
 
 ///|
-let fs_O_EXCL : Int = uv_fs_O_EXCL()
+let fs_O_EXCL : Int32 = uv_fs_O_EXCL()
 
 ///|
-extern "c" fn uv_fs_O_EXLOCK() -> Int = "moonbit_uv_fs_O_EXLOCK"
+extern "c" fn uv_fs_O_EXLOCK() -> Int32 = "moonbit_uv_fs_O_EXLOCK"
 
 ///|
-let fs_O_EXLOCK : Int = uv_fs_O_EXLOCK()
+let fs_O_EXLOCK : Int32 = uv_fs_O_EXLOCK()
 
 ///|
-extern "c" fn uv_fs_O_FILEMAP() -> Int = "moonbit_uv_fs_O_FILEMAP"
+extern "c" fn uv_fs_O_FILEMAP() -> Int32 = "moonbit_uv_fs_O_FILEMAP"
 
 ///|
-let fs_O_FILEMAP : Int = uv_fs_O_FILEMAP()
+let fs_O_FILEMAP : Int32 = uv_fs_O_FILEMAP()
 
 ///|
-extern "c" fn uv_fs_O_NOATIME() -> Int = "moonbit_uv_fs_O_NOATIME"
+extern "c" fn uv_fs_O_NOATIME() -> Int32 = "moonbit_uv_fs_O_NOATIME"
 
 ///|
-let fs_O_NOATIME : Int = uv_fs_O_NOATIME()
+let fs_O_NOATIME : Int32 = uv_fs_O_NOATIME()
 
 ///|
-extern "c" fn uv_fs_O_NOCTTY() -> Int = "moonbit_uv_fs_O_NOCTTY"
+extern "c" fn uv_fs_O_NOCTTY() -> Int32 = "moonbit_uv_fs_O_NOCTTY"
 
 ///|
-let fs_O_NOCTTY : Int = uv_fs_O_NOCTTY()
+let fs_O_NOCTTY : Int32 = uv_fs_O_NOCTTY()
 
 ///|
-extern "c" fn uv_fs_O_NOFOLLOW() -> Int = "moonbit_uv_fs_O_NOFOLLOW"
+extern "c" fn uv_fs_O_NOFOLLOW() -> Int32 = "moonbit_uv_fs_O_NOFOLLOW"
 
 ///|
-let fs_O_NOFOLLOW : Int = uv_fs_O_NOFOLLOW()
+let fs_O_NOFOLLOW : Int32 = uv_fs_O_NOFOLLOW()
 
 ///|
-extern "c" fn uv_fs_O_NONBLOCK() -> Int = "moonbit_uv_fs_O_NONBLOCK"
+extern "c" fn uv_fs_O_NONBLOCK() -> Int32 = "moonbit_uv_fs_O_NONBLOCK"
 
 ///|
-let fs_O_NONBLOCK : Int = uv_fs_O_NONBLOCK()
+let fs_O_NONBLOCK : Int32 = uv_fs_O_NONBLOCK()
 
 ///|
-extern "c" fn uv_fs_O_RANDOM() -> Int = "moonbit_uv_fs_O_RANDOM"
+extern "c" fn uv_fs_O_RANDOM() -> Int32 = "moonbit_uv_fs_O_RANDOM"
 
 ///|
-let fs_O_RANDOM : Int = uv_fs_O_RANDOM()
+let fs_O_RANDOM : Int32 = uv_fs_O_RANDOM()
 
 ///|
-extern "c" fn uv_fs_O_RDONLY() -> Int = "moonbit_uv_fs_O_RDONLY"
+extern "c" fn uv_fs_O_RDONLY() -> Int32 = "moonbit_uv_fs_O_RDONLY"
 
 ///|
-let fs_O_RDONLY : Int = uv_fs_O_RDONLY()
+let fs_O_RDONLY : Int32 = uv_fs_O_RDONLY()
 
 ///|
-extern "c" fn uv_fs_O_RDWR() -> Int = "moonbit_uv_fs_O_RDWR"
+extern "c" fn uv_fs_O_RDWR() -> Int32 = "moonbit_uv_fs_O_RDWR"
 
 ///|
-let fs_O_RDWR : Int = uv_fs_O_RDWR()
+let fs_O_RDWR : Int32 = uv_fs_O_RDWR()
 
 ///|
-extern "c" fn uv_fs_O_SEQUENTIAL() -> Int = "moonbit_uv_fs_O_SEQUENTIAL"
+extern "c" fn uv_fs_O_SEQUENTIAL() -> Int32 = "moonbit_uv_fs_O_SEQUENTIAL"
 
 ///|
-let fs_O_SEQUENTIAL : Int = uv_fs_O_SEQUENTIAL()
+let fs_O_SEQUENTIAL : Int32 = uv_fs_O_SEQUENTIAL()
 
 ///|
-extern "c" fn uv_fs_O_SYMLINK() -> Int = "moonbit_uv_fs_O_SYMLINK"
+extern "c" fn uv_fs_O_SYMLINK() -> Int32 = "moonbit_uv_fs_O_SYMLINK"
 
 ///|
-let fs_O_SYMLINK : Int = uv_fs_O_SYMLINK()
+let fs_O_SYMLINK : Int32 = uv_fs_O_SYMLINK()
 
 ///|
-extern "c" fn uv_fs_O_SYNC() -> Int = "moonbit_uv_fs_O_SYNC"
+extern "c" fn uv_fs_O_SYNC() -> Int32 = "moonbit_uv_fs_O_SYNC"
 
 ///|
-let fs_O_SYNC : Int = uv_fs_O_SYNC()
+let fs_O_SYNC : Int32 = uv_fs_O_SYNC()
 
 ///|
-extern "c" fn uv_fs_O_TEMPORARY() -> Int = "moonbit_uv_fs_O_TEMPORARY"
+extern "c" fn uv_fs_O_TEMPORARY() -> Int32 = "moonbit_uv_fs_O_TEMPORARY"
 
 ///|
-let fs_O_TEMPORARY : Int = uv_fs_O_TEMPORARY()
+let fs_O_TEMPORARY : Int32 = uv_fs_O_TEMPORARY()
 
 ///|
-extern "c" fn uv_fs_O_TRUNC() -> Int = "moonbit_uv_fs_O_TRUNC"
+extern "c" fn uv_fs_O_TRUNC() -> Int32 = "moonbit_uv_fs_O_TRUNC"
 
 ///|
-let fs_O_TRUNC : Int = uv_fs_O_TRUNC()
+let fs_O_TRUNC : Int32 = uv_fs_O_TRUNC()
 
 ///|
-extern "c" fn uv_fs_O_WRONLY() -> Int = "moonbit_uv_fs_O_WRONLY"
+extern "c" fn uv_fs_O_WRONLY() -> Int32 = "moonbit_uv_fs_O_WRONLY"
 
 ///|
-let fs_O_WRONLY : Int = uv_fs_O_WRONLY()
+let fs_O_WRONLY : Int32 = uv_fs_O_WRONLY()
 
 ///|
 #owned(uv, req, path)
@@ -417,10 +417,10 @@ extern "c" fn uv_fs_open(
   uv : Loop,
   req : Fs,
   path : Bytes,
-  flags : Int,
-  mode : Int,
+  flags : Int32,
+  mode : Int32,
   cb : (Fs) -> Unit,
-) -> Int = "moonbit_uv_fs_open"
+) -> Int32 = "moonbit_uv_fs_open"
 
 ///|
 /// Asynchronously opens a file at the specified path with the given flags and
@@ -475,7 +475,7 @@ pub fn Loop::fs_open(
   self : Loop,
   path : Bytes,
   flags : OpenFlags,
-  mode : Int,
+  mode : Int32,
   open_cb : (File) -> Unit,
   error_cb : (Errno) -> Unit,
 ) -> Fs raise Errno {
@@ -503,9 +503,9 @@ extern "c" fn uv_fs_open_sync(
   uv : Loop,
   req : Fs,
   path : Bytes,
-  flags : Int,
-  mode : Int,
-) -> Int = "moonbit_uv_fs_open_sync"
+  flags : Int32,
+  mode : Int32,
+) -> Int32 = "moonbit_uv_fs_open_sync"
 
 ///|
 /// Synchronously opens a file at the specified path with the given flags and
@@ -550,7 +550,7 @@ pub fn Loop::fs_open_sync(
   self : Loop,
   path : Bytes,
   flags : OpenFlags,
-  mode : Int,
+  mode : Int32,
 ) -> File raise Errno {
   let req = uv_fs_make()
   let status = uv_fs_open_sync(self, req, path, flags.0, mode)
@@ -567,7 +567,7 @@ extern "c" fn uv_fs_close(
   req : Fs,
   file : File,
   cb : (Fs) -> Unit,
-) -> Int = "moonbit_uv_fs_close"
+) -> Int32 = "moonbit_uv_fs_close"
 
 ///|
 /// Asynchronously closes a file descriptor.
@@ -634,7 +634,7 @@ pub fn Loop::fs_close(
 
 ///|
 #owned(uv, req)
-extern "c" fn uv_fs_close_sync(uv : Loop, req : Fs, file : File) -> Int = "moonbit_uv_fs_close_sync"
+extern "c" fn uv_fs_close_sync(uv : Loop, req : Fs, file : File) -> Int32 = "moonbit_uv_fs_close_sync"
 
 ///|
 #as_free_fn
@@ -656,15 +656,15 @@ fn Fs::result(self : Fs) -> Int64 {
 }
 
 ///|
-struct File(Int)
+struct File(Int32)
 
 ///|
-pub fn File::of_int(fd : Int) -> File {
+pub fn File::of_int(fd : Int32) -> File {
   File(fd)
 }
 
 ///|
-pub fn File::to_int(self : File) -> Int {
+pub fn File::to_int(self : File) -> Int32 {
   self.0
 }
 
@@ -678,7 +678,7 @@ extern "c" fn uv_fs_sendfile(
   in_offset : Int64,
   length : UInt64,
   cb : (Fs) -> Unit,
-) -> Int = "moonbit_uv_fs_sendfile"
+) -> Int32 = "moonbit_uv_fs_sendfile"
 
 ///|
 /// Asynchronously transfers data between file descriptors.
@@ -782,7 +782,7 @@ extern "c" fn uv_fs_sendfile_sync(
   in_fd : File,
   in_offset : Int64,
   length : UInt64,
-) -> Int = "moonbit_uv_fs_sendfile_sync"
+) -> Int32 = "moonbit_uv_fs_sendfile_sync"
 
 ///|
 /// Synchronously transfers data between file descriptors.
@@ -844,9 +844,9 @@ extern "c" fn uv_fs_chmod(
   uv : Loop,
   req : Fs,
   path : Bytes,
-  mode : Int,
+  mode : Int32,
   cb : (Fs) -> Unit,
-) -> Int = "moonbit_uv_fs_chmod"
+) -> Int32 = "moonbit_uv_fs_chmod"
 
 ///|
 /// Asynchronously changes the permissions of a file.
@@ -898,7 +898,7 @@ extern "c" fn uv_fs_chmod(
 pub fn Loop::fs_chmod(
   self : Loop,
   path : Bytes,
-  mode : Int,
+  mode : Int32,
   chmod_cb : () -> Unit,
   error_cb : (Errno) -> Unit,
 ) -> Fs raise Errno {
@@ -926,8 +926,8 @@ extern "c" fn uv_fs_chmod_sync(
   uv : Loop,
   req : Fs,
   path : Bytes,
-  mode : Int,
-) -> Int = "moonbit_uv_fs_chmod_sync"
+  mode : Int32,
+) -> Int32 = "moonbit_uv_fs_chmod_sync"
 
 ///|
 /// Synchronously changes the permissions of a file.
@@ -965,7 +965,7 @@ extern "c" fn uv_fs_chmod_sync(
 pub fn Loop::fs_chmod_sync(
   self : Loop,
   path : Bytes,
-  mode : Int,
+  mode : Int32,
 ) -> Unit raise Errno {
   let req = uv_fs_make()
   let status = uv_fs_chmod_sync(self, req, path, mode)
@@ -980,9 +980,9 @@ extern "c" fn uv_fs_fchmod(
   uv : Loop,
   req : Fs,
   file : File,
-  mode : Int,
+  mode : Int32,
   cb : (Fs) -> Unit,
-) -> Int = "moonbit_uv_fs_fchmod"
+) -> Int32 = "moonbit_uv_fs_fchmod"
 
 ///|
 /// Asynchronously changes the permissions of a file by file descriptor.
@@ -1039,7 +1039,7 @@ extern "c" fn uv_fs_fchmod(
 pub fn Loop::fs_fchmod(
   self : Loop,
   file : File,
-  mode : Int,
+  mode : Int32,
   fchmod_cb : () -> Unit,
   error_cb : (Errno) -> Unit,
 ) -> Fs raise Errno {
@@ -1067,8 +1067,8 @@ extern "c" fn uv_fs_fchmod_sync(
   uv : Loop,
   req : Fs,
   file : File,
-  mode : Int,
-) -> Int = "moonbit_uv_fs_fchmod_sync"
+  mode : Int32,
+) -> Int32 = "moonbit_uv_fs_fchmod_sync"
 
 ///|
 /// Synchronously changes the permissions of a file by file descriptor.
@@ -1107,7 +1107,7 @@ extern "c" fn uv_fs_fchmod_sync(
 pub fn Loop::fs_fchmod_sync(
   self : Loop,
   file : File,
-  mode : Int,
+  mode : Int32,
 ) -> Unit raise Errno {
   let req = uv_fs_make()
   let status = uv_fs_fchmod_sync(self, req, file, mode)
@@ -1123,11 +1123,11 @@ extern "c" fn uv_fs_read(
   req : Fs,
   file : File,
   bufs_base : FixedArray[Bytes],
-  bufs_offset : FixedArray[Int],
-  bufs_length : FixedArray[Int],
+  bufs_offset : FixedArray[Int32],
+  bufs_length : FixedArray[Int32],
   offset : Int64,
   cb : (Fs) -> Unit,
-) -> Int = "moonbit_uv_fs_read"
+) -> Int32 = "moonbit_uv_fs_read"
 
 ///|
 /// Asynchronously reads data from a file into multiple buffers.
@@ -1180,8 +1180,8 @@ pub fn Loop::fs_read(
   self : Loop,
   file : File,
   bufs : Array[BytesView],
-  offset? : Int64 = -1,
-  read_cb : (Int) -> Unit,
+  offset~ : Int64 = -1,
+  read_cb : (Int32) -> Unit,
   error_cb : (Errno) -> Unit,
 ) -> Fs raise Errno {
   fn cb(req : Fs) {
@@ -1220,10 +1220,10 @@ extern "c" fn uv_fs_read_sync(
   req : Fs,
   file : File,
   bufs_base : FixedArray[Bytes],
-  bufs_offset : FixedArray[Int],
-  bufs_length : FixedArray[Int],
+  bufs_offset : FixedArray[Int32],
+  bufs_length : FixedArray[Int32],
   offset : Int64,
-) -> Int = "moonbit_uv_fs_read_sync"
+) -> Int32 = "moonbit_uv_fs_read_sync"
 
 ///|
 #as_free_fn
@@ -1231,8 +1231,8 @@ pub fn Loop::fs_read_sync(
   self : Loop,
   file : File,
   bufs : Array[BytesView],
-  offset? : Int64 = -1,
-) -> Int raise Errno {
+  offset~ : Int64 = -1,
+) -> Int32 raise Errno {
   let req = uv_fs_make()
   let bufs_size = bufs.length()
   let bufs_base : FixedArray[Bytes] = FixedArray::make(bufs_size, [])
@@ -1259,11 +1259,11 @@ extern "c" fn uv_fs_write(
   req : Fs,
   file : File,
   bufs_base : FixedArray[Bytes],
-  bufs_offset : FixedArray[Int],
-  bufs_length : FixedArray[Int],
+  bufs_offset : FixedArray[Int32],
+  bufs_length : FixedArray[Int32],
   offset : Int64,
   write_cb : (Fs) -> Unit,
-) -> Int = "moonbit_uv_fs_write"
+) -> Int32 = "moonbit_uv_fs_write"
 
 ///|
 /// Asynchronously writes data from multiple buffers to a file.
@@ -1325,8 +1325,8 @@ pub fn Loop::fs_write(
   self : Loop,
   file : File,
   bufs : Array[BytesView],
-  offset? : Int64 = -1,
-  write_cb : (Int) -> Unit,
+  offset~ : Int64 = -1,
+  write_cb : (Int32) -> Unit,
   error_cb : (Errno) -> Unit,
 ) -> Fs raise Errno {
   fn cb(req : Fs) {
@@ -1365,10 +1365,10 @@ extern "c" fn uv_fs_write_sync(
   req : Fs,
   file : File,
   bufs_base : FixedArray[Bytes],
-  bufs_offset : FixedArray[Int],
-  bufs_length : FixedArray[Int],
+  bufs_offset : FixedArray[Int32],
+  bufs_length : FixedArray[Int32],
   offset : Int64,
-) -> Int = "moonbit_uv_fs_write_sync"
+) -> Int32 = "moonbit_uv_fs_write_sync"
 
 ///|
 /// Synchronously writes data from multiple buffers to a file.
@@ -1414,7 +1414,7 @@ pub fn Loop::fs_write_sync(
   self : Loop,
   file : File,
   bufs : Array[BytesView],
-  offset? : Int64 = -1,
+  offset~ : Int64 = -1,
 ) -> Unit raise Errno {
   let req = uv_fs_make()
   let bufs_size = bufs.length()
@@ -1442,7 +1442,7 @@ extern "c" fn uv_fs_ftruncate(
   file : File,
   length : Int64,
   cb : (Fs) -> Unit,
-) -> Int = "moonbit_uv_fs_ftruncate"
+) -> Int32 = "moonbit_uv_fs_ftruncate"
 
 ///|
 #as_free_fn
@@ -1478,7 +1478,7 @@ extern "c" fn uv_fs_fsync(
   req : Fs,
   file : File,
   cb : (Fs) -> Unit,
-) -> Int = "moonbit_uv_fs_fsync"
+) -> Int32 = "moonbit_uv_fs_fsync"
 
 ///|
 /// Asynchronously synchronizes a file's data and metadata with storage.
@@ -1559,7 +1559,7 @@ pub fn Loop::fs_fsync(
 
 ///|
 #owned(uv, req)
-extern "c" fn uv_fs_fsync_sync(uv : Loop, req : Fs, file : File) -> Int = "moonbit_uv_fs_fsync_sync"
+extern "c" fn uv_fs_fsync_sync(uv : Loop, req : Fs, file : File) -> Int32 = "moonbit_uv_fs_fsync_sync"
 
 ///|
 /// Synchronously synchronizes a file's data and metadata with storage.
@@ -1614,7 +1614,7 @@ extern "c" fn uv_fs_fdatasync(
   req : Fs,
   file : File,
   cb : (Fs) -> Unit,
-) -> Int = "moonbit_uv_fs_fdatasync"
+) -> Int32 = "moonbit_uv_fs_fdatasync"
 
 ///|
 /// Asynchronously synchronizes a file's data with storage.
@@ -1698,7 +1698,7 @@ pub fn Loop::fs_fdatasync(
 
 ///|
 #owned(uv, req)
-extern "c" fn uv_fs_fdatasync_sync(uv : Loop, req : Fs, file : File) -> Int = "moonbit_uv_fs_fdatasync_sync"
+extern "c" fn uv_fs_fdatasync_sync(uv : Loop, req : Fs, file : File) -> Int32 = "moonbit_uv_fs_fdatasync_sync"
 
 ///|
 /// Synchronously synchronizes a file's data with storage.
@@ -1770,7 +1770,7 @@ extern "c" fn uv_fs_unlink(
   req : Fs,
   path : Bytes,
   cb : (Fs) -> Unit,
-) -> Int = "moonbit_uv_fs_unlink"
+) -> Int32 = "moonbit_uv_fs_unlink"
 
 ///|
 #as_free_fn
@@ -1800,7 +1800,7 @@ pub fn Loop::fs_unlink(
 
 ///|
 #owned(uv, req, path)
-extern "c" fn uv_fs_unlink_sync(uv : Loop, req : Fs, path : Bytes) -> Int = "moonbit_uv_fs_unlink_sync"
+extern "c" fn uv_fs_unlink_sync(uv : Loop, req : Fs, path : Bytes) -> Int32 = "moonbit_uv_fs_unlink_sync"
 
 ///|
 #as_free_fn
@@ -1821,7 +1821,7 @@ extern "c" fn uv_fs_chown(
   uid : Uid,
   gid : Gid,
   cb : (Fs) -> Unit,
-) -> Int = "moonbit_uv_fs_chown"
+) -> Int32 = "moonbit_uv_fs_chown"
 
 ///|
 /// Asynchronously changes the owner and group of a file.
@@ -1908,7 +1908,7 @@ extern "c" fn uv_fs_chown_sync(
   path : Bytes,
   uid : Uid,
   gid : Gid,
-) -> Int = "moonbit_uv_fs_chown_sync"
+) -> Int32 = "moonbit_uv_fs_chown_sync"
 
 ///|
 /// Synchronously changes the owner and group of a file.
@@ -1968,7 +1968,7 @@ extern "c" fn uv_fs_fchown(
   uid : Uid,
   gid : Gid,
   cb : (Fs) -> Unit,
-) -> Int = "moonbit_uv_fs_fchown"
+) -> Int32 = "moonbit_uv_fs_fchown"
 
 ///|
 /// Asynchronously changes the owner and group of a file by file descriptor.
@@ -2060,7 +2060,7 @@ extern "c" fn uv_fs_fchown_sync(
   file : File,
   uid : Uid,
   gid : Gid,
-) -> Int = "moonbit_uv_fs_fchown_sync"
+) -> Int32 = "moonbit_uv_fs_fchown_sync"
 
 ///|
 /// Synchronously changes the owner and group of a file by file descriptor.
@@ -2122,7 +2122,7 @@ extern "c" fn uv_fs_lchown(
   uid : Uid,
   gid : Gid,
   cb : (Fs) -> Unit,
-) -> Int = "moonbit_uv_fs_lchown"
+) -> Int32 = "moonbit_uv_fs_lchown"
 
 ///|
 /// Asynchronously changes the owner and group of a symbolic link.
@@ -2218,7 +2218,7 @@ extern "c" fn uv_fs_lchown_sync(
   path : Bytes,
   uid : Uid,
   gid : Gid,
-) -> Int = "moonbit_uv_fs_lchown_sync"
+) -> Int32 = "moonbit_uv_fs_lchown_sync"
 
 ///|
 /// Synchronously changes the owner and group of a symbolic link.
@@ -2279,9 +2279,9 @@ extern "c" fn uv_fs_mkdir(
   uv : Loop,
   req : Fs,
   path : Bytes,
-  mode : Int,
+  mode : Int32,
   cb : (Fs) -> Unit,
-) -> Int = "moonbit_uv_fs_mkdir"
+) -> Int32 = "moonbit_uv_fs_mkdir"
 
 ///|
 /// Asynchronously creates a directory at the specified path with the given
@@ -2331,7 +2331,7 @@ extern "c" fn uv_fs_mkdir(
 pub fn Loop::fs_mkdir(
   self : Loop,
   path : Bytes,
-  mode : Int,
+  mode : Int32,
   mkdir_cb : () -> Unit,
   error_cb : (Errno) -> Unit,
 ) -> Fs raise Errno {
@@ -2359,8 +2359,8 @@ extern "c" fn uv_fs_mkdir_sync(
   uv : Loop,
   req : Fs,
   path : Bytes,
-  mode : Int,
-) -> Int = "moonbit_uv_fs_mkdir_sync"
+  mode : Int32,
+) -> Int32 = "moonbit_uv_fs_mkdir_sync"
 
 ///|
 /// Synchronously creates a directory at the specified path with the given
@@ -2400,7 +2400,7 @@ extern "c" fn uv_fs_mkdir_sync(
 pub fn Loop::fs_mkdir_sync(
   self : Loop,
   path : Bytes,
-  mode : Int,
+  mode : Int32,
 ) -> Unit raise Errno {
   let req = uv_fs_make()
   let status = uv_fs_mkdir_sync(self, req, path, mode)
@@ -2416,7 +2416,7 @@ extern "c" fn uv_fs_rmdir(
   req : Fs,
   path : Bytes,
   cb : (Fs) -> Unit,
-) -> Int = "moonbit_uv_fs_rmdir"
+) -> Int32 = "moonbit_uv_fs_rmdir"
 
 ///|
 #as_free_fn
@@ -2446,7 +2446,7 @@ pub fn Loop::fs_rmdir(
 
 ///|
 #owned(uv, req, path)
-extern "c" fn uv_fs_rmdir_sync(uv : Loop, req : Fs, path : Bytes) -> Int = "moonbit_uv_fs_rmdir_sync"
+extern "c" fn uv_fs_rmdir_sync(uv : Loop, req : Fs, path : Bytes) -> Int32 = "moonbit_uv_fs_rmdir_sync"
 
 ///|
 #as_free_fn
@@ -2464,9 +2464,9 @@ extern "c" fn uv_fs_scandir(
   uv : Loop,
   req : Fs,
   path : Bytes,
-  flags : Int,
+  flags : Int32,
   cb : (Fs) -> Unit,
-) -> Int = "moonbit_uv_fs_scandir"
+) -> Int32 = "moonbit_uv_fs_scandir"
 
 ///|
 struct Dirent {
@@ -2506,26 +2506,26 @@ pub enum DirentType {
 }
 
 ///|
-extern "c" fn uv_dirent_make(n : Int) -> @c.Pointer[Dirent] = "moonbit_uv_dirent_make"
+extern "c" fn uv_dirent_make(n : Int32) -> @c.Pointer[Dirent] = "moonbit_uv_dirent_make"
 
 ///|
 extern "c" fn uv_dirent_sizeof() -> UInt64 = "moonbit_uv_dirent_sizeof"
 
 ///|
-impl @sizeof.Sized for Dirent with size() -> @c.Size {
+impl @sizeof.Sized for Dirent with fn size() -> @c.Size {
   uv_dirent_sizeof()
 }
 
 ///|
-impl @pointer.Load for Dirent with load(pointer : @c.Pointer[Dirent]) -> Dirent {
+impl @pointer.Load for Dirent with fn load(pointer : @c.Pointer[Dirent]) -> Dirent {
   let name = uv_dirent_get_name(pointer)
-  let buffer = @buffer.new()
+  let buffer = Buffer()
   for i = 0; name[i] != 0; i = i + 1 {
     buffer.write_byte(name[i])
   }
   let name = buffer.contents()
   let type_ = uv_dirent_get_type(pointer)
-  { name, type_ }
+  { name, type_, }
 }
 
 ///|
@@ -2541,7 +2541,7 @@ extern "c" fn uv_dirent_delete(dirent : @c.Pointer[Dirent]) = "moonbit_uv_dirent
 
 ///|
 #owned(req)
-extern "c" fn uv_fs_scandir_next(req : Fs, ent : @c.Pointer[Dirent]) -> Int = "moonbit_uv_fs_scandir_next"
+extern "c" fn uv_fs_scandir_next(req : Fs, ent : @c.Pointer[Dirent]) -> Int32 = "moonbit_uv_fs_scandir_next"
 
 ///|
 struct Scandir(Fs)
@@ -2566,7 +2566,7 @@ pub fn Scandir::next(self : Scandir) -> Dirent raise Errno {
 pub fn Loop::fs_scandir(
   self : Loop,
   path : Bytes,
-  flags : Int,
+  flags : Int32,
   scandir_cb : (Scandir) -> Unit,
   error_cb : (Errno) -> Unit,
 ) -> Fs raise Errno {
@@ -2592,15 +2592,15 @@ extern "c" fn uv_fs_scandir_sync(
   uv : Loop,
   req : Fs,
   path : Bytes,
-  flags : Int,
-) -> Int = "moonbit_uv_fs_scandir_sync"
+  flags : Int32,
+) -> Int32 = "moonbit_uv_fs_scandir_sync"
 
 ///|
 #as_free_fn
 pub fn Loop::fs_scandir_sync(
   self : Loop,
   path : Bytes,
-  flags : Int,
+  flags : Int32,
 ) -> Scandir raise Errno {
   let req = uv_fs_make()
   let status = uv_fs_scandir_sync(self, req, path, flags)
@@ -2619,7 +2619,7 @@ extern "c" fn uv_fs_rename(
   path : Bytes,
   new_path : Bytes,
   cb : (Fs) -> Unit,
-) -> Int = "moonbit_uv_fs_rename"
+) -> Int32 = "moonbit_uv_fs_rename"
 
 ///|
 #as_free_fn
@@ -2655,7 +2655,7 @@ extern "c" fn uv_fs_rename_sync(
   req : Fs,
   path : Bytes,
   new_path : Bytes,
-) -> Int = "moonbit_uv_fs_rename_sync"
+) -> Int32 = "moonbit_uv_fs_rename_sync"
 
 ///|
 /// Synchronously renames a file or directory.
@@ -2702,16 +2702,16 @@ pub fn Loop::fs_rename_sync(
 }
 
 ///|
-struct CopyFileFlags(Int)
+struct CopyFileFlags(Int32)
 
 ///|
-extern "c" fn uv_fs_COPYFILE_EXCL() -> Int = "moonbit_uv_fs_COPYFILE_EXCL"
+extern "c" fn uv_fs_COPYFILE_EXCL() -> Int32 = "moonbit_uv_fs_COPYFILE_EXCL"
 
 ///|
-extern "c" fn uv_fs_COPYFILE_FICLONE() -> Int = "moonbit_uv_fs_COPYFILE_FICLONE"
+extern "c" fn uv_fs_COPYFILE_FICLONE() -> Int32 = "moonbit_uv_fs_COPYFILE_FICLONE"
 
 ///|
-extern "c" fn uv_fs_COPYFILE_FICLONE_FORCE() -> Int = "moonbit_uv_fs_COPYFILE_FICLONE_FORCE"
+extern "c" fn uv_fs_COPYFILE_FICLONE_FORCE() -> Int32 = "moonbit_uv_fs_COPYFILE_FICLONE_FORCE"
 
 ///|
 pub(all) enum CopyOnWrite {
@@ -2722,8 +2722,8 @@ pub(all) enum CopyOnWrite {
 
 ///|
 pub fn CopyFileFlags::new(
-  allow_exists? : Bool = true,
-  copy_on_write? : CopyOnWrite = False,
+  allow_exists~ : Bool = true,
+  copy_on_write~ : CopyOnWrite = False,
 ) -> CopyFileFlags {
   let mut flags = if allow_exists { 0 } else { uv_fs_COPYFILE_EXCL() }
   match copy_on_write {
@@ -2741,9 +2741,9 @@ extern "c" fn uv_fs_copyfile(
   req : Fs,
   path : Bytes,
   new_path : Bytes,
-  flags : Int,
+  flags : Int32,
   cb : (Fs) -> Unit,
-) -> Int = "moonbit_uv_fs_copyfile"
+) -> Int32 = "moonbit_uv_fs_copyfile"
 
 ///|
 #as_free_fn
@@ -2780,8 +2780,8 @@ extern "c" fn uv_fs_copyfile_sync(
   req : Fs,
   path : Bytes,
   new_path : Bytes,
-  flags : Int,
-) -> Int = "moonbit_uv_fs_copyfile_sync"
+  flags : Int32,
+) -> Int32 = "moonbit_uv_fs_copyfile_sync"
 
 ///|
 #as_free_fn
@@ -2800,12 +2800,12 @@ pub fn Loop::fs_copyfile_sync(
 
 ///|
 #owned(buffer, length)
-extern "c" fn uv_cwd(buffer : Bytes, length : FixedArray[Int]) -> Int = "moonbit_uv_cwd"
+extern "c" fn uv_cwd(buffer : Bytes, length : FixedArray[Int32]) -> Int32 = "moonbit_uv_cwd"
 
 ///|
 pub fn cwd() -> Bytes raise Errno {
   let mut buffer = Bytes::make(64, 0)
-  let length : FixedArray[Int] = [buffer.length()]
+  let length : FixedArray[Int32] = [buffer.length()]
   let mut status = uv_cwd(buffer, length)
   if status == _ENOBUFS {
     buffer = Bytes::make(length[0], 0)
@@ -2832,7 +2832,7 @@ extern "c" fn uv_fs_realpath(
   req : Fs,
   path : Bytes,
   cb : (Fs) -> Unit,
-) -> Int = "moonbit_uv_fs_realpath"
+) -> Int32 = "moonbit_uv_fs_realpath"
 
 ///|
 struct Stat(Bytes)
@@ -3150,7 +3150,7 @@ extern "c" fn uv_fs_stat(
   req : Fs,
   path : Bytes,
   cb : (Fs) -> Unit,
-) -> Int = "moonbit_uv_fs_stat"
+) -> Int32 = "moonbit_uv_fs_stat"
 
 ///|
 #as_free_fn
@@ -3182,7 +3182,7 @@ pub fn Loop::fs_stat(
 
 ///|
 #owned(uv, req, path)
-extern "c" fn uv_fs_stat_sync(uv : Loop, req : Fs, path : Bytes) -> Int = "moonbit_uv_fs_stat_sync"
+extern "c" fn uv_fs_stat_sync(uv : Loop, req : Fs, path : Bytes) -> Int32 = "moonbit_uv_fs_stat_sync"
 
 ///|
 #as_free_fn
@@ -3205,7 +3205,7 @@ extern "c" fn uv_fs_lstat(
   req : Fs,
   path : Bytes,
   cb : (Fs) -> Unit,
-) -> Int = "moonbit_uv_fs_lstat"
+) -> Int32 = "moonbit_uv_fs_lstat"
 
 ///|
 #as_free_fn
@@ -3242,7 +3242,7 @@ extern "c" fn uv_fs_fstat(
   req : Fs,
   file : File,
   cb : (Fs) -> Unit,
-) -> Int = "moonbit_uv_fs_fstat"
+) -> Int32 = "moonbit_uv_fs_fstat"
 
 ///|
 #as_free_fn
@@ -3327,7 +3327,7 @@ pub fn Loop::fs_realpath(
       error_cb(Errno::of_int(status))
     } else {
       let ptr : @c.Pointer[Byte] = uv_fs_get_ptr(req).cast()
-      let buffer = @buffer.new()
+      let buffer = Buffer()
       for i = 0; ptr[i] != 0; i = i + 1 {
         buffer.write_byte(ptr[i])
       }
@@ -3347,7 +3347,7 @@ pub fn Loop::fs_realpath(
 
 ///|
 #owned(uv, req, path)
-extern "c" fn uv_fs_realpath_sync(uv : Loop, req : Fs, path : Bytes) -> Int = "moonbit_uv_fs_realpath_sync"
+extern "c" fn uv_fs_realpath_sync(uv : Loop, req : Fs, path : Bytes) -> Int32 = "moonbit_uv_fs_realpath_sync"
 
 ///|
 #as_free_fn
@@ -3358,7 +3358,7 @@ pub fn Loop::fs_realpath_sync(self : Loop, path : Bytes) -> Bytes raise Errno {
     raise Errno::of_int(status)
   }
   let ptr : @c.Pointer[Byte] = uv_fs_get_ptr(req).cast()
-  let buffer = @buffer.new()
+  let buffer = Buffer()
   for i = 0; ptr[i] != 0; i = i + 1 {
     buffer.write_byte(ptr[i])
   }
@@ -3367,37 +3367,37 @@ pub fn Loop::fs_realpath_sync(self : Loop, path : Bytes) -> Bytes raise Errno {
 }
 
 ///|
-extern "c" fn uv_F_OK() -> Int = "moonbit_uv_F_OK"
+extern "c" fn uv_F_OK() -> Int32 = "moonbit_uv_F_OK"
 
 ///|
-let _F_OK : Int = uv_F_OK()
+let _F_OK : Int32 = uv_F_OK()
 
 ///|
-extern "c" fn uv_R_OK() -> Int = "moonbit_uv_R_OK"
+extern "c" fn uv_R_OK() -> Int32 = "moonbit_uv_R_OK"
 
 ///|
-let _R_OK : Int = uv_R_OK()
+let _R_OK : Int32 = uv_R_OK()
 
 ///|
-extern "c" fn uv_W_OK() -> Int = "moonbit_uv_W_OK"
+extern "c" fn uv_W_OK() -> Int32 = "moonbit_uv_W_OK"
 
 ///|
-let _W_OK : Int = uv_W_OK()
+let _W_OK : Int32 = uv_W_OK()
 
 ///|
-extern "c" fn uv_X_OK() -> Int = "moonbit_uv_X_OK"
+extern "c" fn uv_X_OK() -> Int32 = "moonbit_uv_X_OK"
 
 ///|
-let _X_OK : Int = uv_X_OK()
+let _X_OK : Int32 = uv_X_OK()
 
 ///|
-struct AccessFlags(Int)
+struct AccessFlags(Int32)
 
 ///|
 pub fn AccessFlags::new(
-  read? : Bool = false,
-  write? : Bool = false,
-  execute? : Bool = false,
+  read~ : Bool = false,
+  write~ : Bool = false,
+  execute~ : Bool = false,
 ) -> AccessFlags {
   if !read && !write && !execute {
     return _F_OK
@@ -3421,9 +3421,9 @@ extern "c" fn uv_fs_access(
   uv : Loop,
   req : Fs,
   path : Bytes,
-  mode : Int,
+  mode : Int32,
   cb : (Fs) -> Unit,
-) -> Int = "moonbit_uv_fs_access"
+) -> Int32 = "moonbit_uv_fs_access"
 
 ///|
 #as_free_fn
@@ -3458,8 +3458,8 @@ extern "c" fn uv_fs_access_sync(
   uv : Loop,
   req : Fs,
   path : Bytes,
-  mode : Int,
-) -> Int = "moonbit_uv_fs_access_sync"
+  mode : Int32,
+) -> Int32 = "moonbit_uv_fs_access_sync"
 
 ///|
 #as_free_fn
@@ -3491,7 +3491,7 @@ extern "c" fn uv_fs_mkdtemp(
   req : Fs,
   template : Bytes,
   cb : (Fs) -> Unit,
-) -> Int = "moonbit_uv_fs_mkdtemp"
+) -> Int32 = "moonbit_uv_fs_mkdtemp"
 
 ///|
 #as_free_fn
@@ -3523,7 +3523,11 @@ pub fn Loop::fs_mkdtemp(
 
 ///|
 #owned(uv, req, template)
-extern "c" fn uv_fs_mkdtemp_sync(uv : Loop, req : Fs, template : Bytes) -> Int = "moonbit_uv_fs_mkdtemp_sync"
+extern "c" fn uv_fs_mkdtemp_sync(
+  uv : Loop,
+  req : Fs,
+  template : Bytes,
+) -> Int32 = "moonbit_uv_fs_mkdtemp_sync"
 
 ///|
 #as_free_fn
@@ -3548,7 +3552,7 @@ extern "c" fn uv_fs_mkstemp(
   req : Fs,
   template : Bytes,
   cb : (Fs) -> Unit,
-) -> Int = "moonbit_uv_fs_mkstemp"
+) -> Int32 = "moonbit_uv_fs_mkstemp"
 
 ///|
 #as_free_fn
@@ -3579,7 +3583,11 @@ pub fn Loop::fs_mkstemp(
 
 ///|
 #owned(uv, req, template)
-extern "c" fn uv_fs_mkstemp_sync(uv : Loop, req : Fs, template : Bytes) -> Int = "moonbit_uv_fs_mkstemp_sync"
+extern "c" fn uv_fs_mkstemp_sync(
+  uv : Loop,
+  req : Fs,
+  template : Bytes,
+) -> Int32 = "moonbit_uv_fs_mkstemp_sync"
 
 ///|
 #as_free_fn
@@ -3603,7 +3611,7 @@ pub fn Loop::fs_mkstemp_sync(
 type Dir
 
 ///|
-extern "c" fn uv_dir_set(dir : Dir, entries : @c.Pointer[Dirent], n : Int) = "moonbit_uv_dir_set"
+extern "c" fn uv_dir_set(dir : Dir, entries : @c.Pointer[Dirent], n : Int32) = "moonbit_uv_dir_set"
 
 ///|
 #owned(uv, req, path)
@@ -3612,7 +3620,7 @@ extern "c" fn uv_fs_opendir(
   req : Fs,
   path : Bytes,
   cb : (Fs) -> Unit,
-) -> Int = "moonbit_uv_fs_opendir"
+) -> Int32 = "moonbit_uv_fs_opendir"
 
 ///|
 #as_free_fn
@@ -3649,14 +3657,14 @@ extern "c" fn uv_fs_readdir(
   req : Fs,
   dir : Dir,
   cb : (Fs) -> Unit,
-) -> Int = "moonbit_uv_fs_readdir"
+) -> Int32 = "moonbit_uv_fs_readdir"
 
 ///|
 #as_free_fn
 pub fn Loop::fs_readdir(
   self : Loop,
   dir : Dir,
-  n : Int,
+  n : Int32,
   readdir_cb : (Array[Dirent]) -> Unit,
   error_cb : (Errno) -> Unit,
 ) -> Fs raise Errno {
@@ -3696,7 +3704,7 @@ extern "c" fn uv_fs_closedir(
   req : Fs,
   dir : Dir,
   cb : (Fs) -> Unit,
-) -> Int = "moonbit_uv_fs_closedir"
+) -> Int32 = "moonbit_uv_fs_closedir"
 
 ///|
 #as_free_fn
@@ -3732,7 +3740,7 @@ extern "c" fn uv_fs_link(
   path : Bytes,
   new_path : Bytes,
   cb : (Fs) -> Unit,
-) -> Int = "moonbit_uv_fs_link"
+) -> Int32 = "moonbit_uv_fs_link"
 
 ///|
 /// Asynchronously creates a hard link from `new_path` to `path`.
@@ -3819,7 +3827,7 @@ extern "c" fn uv_fs_link_sync(
   req : Fs,
   path : Bytes,
   new_path : Bytes,
-) -> Int = "moonbit_uv_fs_link_sync"
+) -> Int32 = "moonbit_uv_fs_link_sync"
 
 ///|
 /// Synchronously creates a hard link from `new_path` to `path`.
@@ -3874,19 +3882,19 @@ pub fn Loop::fs_link_sync(
 }
 
 ///|
-extern "c" fn uv_fs_UV_FS_SYMLINK_DIR() -> Int = "moonbit_uv_fs_UV_FS_SYMLINK_DIR"
+extern "c" fn uv_fs_UV_FS_SYMLINK_DIR() -> Int32 = "moonbit_uv_fs_UV_FS_SYMLINK_DIR"
 
 ///|
-let _UV_FS_SYMLINK_DIR : Int = uv_fs_UV_FS_SYMLINK_DIR()
+let _UV_FS_SYMLINK_DIR : Int32 = uv_fs_UV_FS_SYMLINK_DIR()
 
 ///|
-extern "c" fn uv_fs_UV_FS_SYMLINK_JUNCTION() -> Int = "moonbit_uv_fs_UV_FS_SYMLINK_JUNCTION"
+extern "c" fn uv_fs_UV_FS_SYMLINK_JUNCTION() -> Int32 = "moonbit_uv_fs_UV_FS_SYMLINK_JUNCTION"
 
 ///|
-let _UV_FS_SYMLINK_JUNCTION : Int = uv_fs_UV_FS_SYMLINK_JUNCTION()
+let _UV_FS_SYMLINK_JUNCTION : Int32 = uv_fs_UV_FS_SYMLINK_JUNCTION()
 
 ///|
-struct SymlinkFlags(Int)
+struct SymlinkFlags(Int32)
 
 ///|
 /// Creates symbolic link flags for different types of symbolic links.
@@ -3917,8 +3925,8 @@ struct SymlinkFlags(Int)
 /// ignore(@uv.SymlinkFlags::new(junction=true))
 /// ```
 pub fn SymlinkFlags::new(
-  dir? : Bool = false,
-  junction? : Bool = false,
+  dir~ : Bool = false,
+  junction~ : Bool = false,
 ) -> SymlinkFlags {
   let mut flags = 0
   if dir {
@@ -3937,9 +3945,9 @@ extern "c" fn uv_fs_symlink(
   req : Fs,
   path : Bytes,
   new_path : Bytes,
-  flags : Int,
+  flags : Int32,
   cb : (Fs) -> Unit,
-) -> Int = "moonbit_uv_fs_symlink"
+) -> Int32 = "moonbit_uv_fs_symlink"
 
 ///|
 /// Asynchronously creates a symbolic link from `new_path` to `path`.
@@ -4030,8 +4038,8 @@ extern "c" fn uv_fs_symlink_sync(
   req : Fs,
   path : Bytes,
   new_path : Bytes,
-  flags : Int,
-) -> Int = "moonbit_uv_fs_symlink_sync"
+  flags : Int32,
+) -> Int32 = "moonbit_uv_fs_symlink_sync"
 
 ///|
 /// Synchronously creates a symbolic link from `new_path` to `path`.
@@ -4094,7 +4102,7 @@ extern "c" fn uv_fs_readlink(
   req : Fs,
   path : Bytes,
   cb : (Fs) -> Unit,
-) -> Int = "moonbit_uv_fs_readlink"
+) -> Int32 = "moonbit_uv_fs_readlink"
 
 ///|
 /// Asynchronously reads the target of a symbolic link.
@@ -4160,7 +4168,7 @@ pub fn Loop::fs_readlink(
       error_cb(Errno::of_int(status))
     } else {
       let ptr : @c.Pointer[Byte] = uv_fs_get_ptr(req).cast()
-      let buffer = @buffer.new()
+      let buffer = Buffer()
       for i = 0; ptr[i] != 0; i = i + 1 {
         buffer.write_byte(ptr[i])
       }
@@ -4180,7 +4188,7 @@ pub fn Loop::fs_readlink(
 
 ///|
 #owned(uv, req, path)
-extern "c" fn uv_fs_readlink_sync(uv : Loop, req : Fs, path : Bytes) -> Int = "moonbit_uv_fs_readlink_sync"
+extern "c" fn uv_fs_readlink_sync(uv : Loop, req : Fs, path : Bytes) -> Int32 = "moonbit_uv_fs_readlink_sync"
 
 ///|
 /// Synchronously reads the target of a symbolic link.
@@ -4226,7 +4234,7 @@ pub fn Loop::fs_readlink_sync(self : Loop, path : Bytes) -> Bytes raise Errno {
     raise Errno::of_int(status)
   }
   let ptr : @c.Pointer[Byte] = uv_fs_get_ptr(req).cast()
-  let buffer = @buffer.new()
+  let buffer = Buffer()
   for i = 0; ptr[i] != 0; i = i + 1 {
     buffer.write_byte(ptr[i])
   }
@@ -4236,7 +4244,7 @@ pub fn Loop::fs_readlink_sync(self : Loop, path : Bytes) -> Bytes raise Errno {
 
 ///|
 #owned(uv, req, path)
-extern "c" fn uv_fs_lstat_sync(uv : Loop, req : Fs, path : Bytes) -> Int = "moonbit_uv_fs_lstat_sync"
+extern "c" fn uv_fs_lstat_sync(uv : Loop, req : Fs, path : Bytes) -> Int32 = "moonbit_uv_fs_lstat_sync"
 
 ///|
 /// Synchronously gets file status information for a symbolic link.
@@ -4357,7 +4365,7 @@ extern "c" fn uv_fs_statfs(
   req : Fs,
   path : Bytes,
   cb : (Fs) -> Unit,
-) -> Int = "moonbit_uv_fs_statfs"
+) -> Int32 = "moonbit_uv_fs_statfs"
 
 ///|
 #as_free_fn
@@ -4389,7 +4397,7 @@ pub fn Loop::fs_statfs(
 
 ///|
 #owned(uv, req, path)
-extern "c" fn uv_fs_statfs_sync(uv : Loop, req : Fs, path : Bytes) -> Int = "moonbit_uv_fs_statfs_sync"
+extern "c" fn uv_fs_statfs_sync(uv : Loop, req : Fs, path : Bytes) -> Int32 = "moonbit_uv_fs_statfs_sync"
 
 ///|
 #as_free_fn
@@ -4414,7 +4422,7 @@ extern "c" fn uv_fs_utime(
   atime : Double,
   mtime : Double,
   cb : (Fs) -> Unit,
-) -> Int = "moonbit_uv_fs_utime"
+) -> Int32 = "moonbit_uv_fs_utime"
 
 ///|
 #as_free_fn
@@ -4452,7 +4460,7 @@ extern "c" fn uv_fs_utime_sync(
   path : Bytes,
   atime : Double,
   mtime : Double,
-) -> Int = "moonbit_uv_fs_utime_sync"
+) -> Int32 = "moonbit_uv_fs_utime_sync"
 
 ///|
 #as_free_fn
@@ -4475,17 +4483,17 @@ pub fn Loop::fs_utime_sync(
 extern "c" fn uv_fs_futime(
   uv : Loop,
   req : Fs,
-  file : Int,
+  file : Int32,
   atime : Double,
   mtime : Double,
   cb : (Fs) -> Unit,
-) -> Int = "moonbit_uv_fs_futime"
+) -> Int32 = "moonbit_uv_fs_futime"
 
 ///|
 #as_free_fn
 pub fn Loop::fs_futime(
   self : Loop,
-  file : Int,
+  file : Int32,
   atime : Double,
   mtime : Double,
   success_cb : () -> Unit,
@@ -4514,16 +4522,16 @@ pub fn Loop::fs_futime(
 extern "c" fn uv_fs_futime_sync(
   uv : Loop,
   req : Fs,
-  file : Int,
+  file : Int32,
   atime : Double,
   mtime : Double,
-) -> Int = "moonbit_uv_fs_futime_sync"
+) -> Int32 = "moonbit_uv_fs_futime_sync"
 
 ///|
 #as_free_fn
 pub fn Loop::fs_futime_sync(
   self : Loop,
-  file : Int,
+  file : Int32,
   atime : Double,
   mtime : Double,
 ) -> Unit raise Errno {
@@ -4544,7 +4552,7 @@ extern "c" fn uv_fs_lutime(
   atime : Double,
   mtime : Double,
   cb : (Fs) -> Unit,
-) -> Int = "moonbit_uv_fs_lutime"
+) -> Int32 = "moonbit_uv_fs_lutime"
 
 ///|
 #as_free_fn
@@ -4582,7 +4590,7 @@ extern "c" fn uv_fs_lutime_sync(
   path : Bytes,
   atime : Double,
   mtime : Double,
-) -> Int = "moonbit_uv_fs_lutime_sync"
+) -> Int32 = "moonbit_uv_fs_lutime_sync"
 
 ///|
 #as_free_fn

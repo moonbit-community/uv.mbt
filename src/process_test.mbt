@@ -13,13 +13,19 @@
 // limitations under the License.
 
 ///|
+#derive(@json.FromJson)
+priv struct MoonVersionItem {
+  name : String
+}
+
+///|
+#derive(@json.FromJson)
+priv struct MoonVersion {
+  items : Array[MoonVersionItem]
+}
+
+///|
 test "spawn" {
-  struct MoonVersionItem {
-    name : String
-  } derive(@json.FromJson)
-  struct MoonVersion {
-    items : Array[MoonVersionItem]
-  } derive(@json.FromJson)
   let uv = @uv.Loop::new()
   let mut error : Error? = None
   let stdout_pipe = @uv.Pipe::new(uv, ipc=false)
@@ -31,7 +37,7 @@ test "spawn" {
           let content = @uv.wtf8_to_string([..bytes[:count]])
           let json = @json.parse(content)
           let version : MoonVersion = @json.from_json(json)
-          assert_true(version.items is [{ name: "moon" }])
+          assert_true(version.items is [{ name: "moon", }])
         } catch {
           e => error = Some(e)
         }
@@ -86,7 +92,7 @@ test "spawn/stdin" {
   let uv = @uv.Loop::new()
   let stdin_pipe = @uv.Pipe::new(uv, ipc=false)
   let stdout_pipe = @uv.Pipe::new(uv, ipc=false)
-  let buffer = StringBuilder::new()
+  let buffer = StringBuilder()
   let mut error : Error? = None
   fn do_write(pipe : @uv.Pipe) -> Unit {
     let content : Bytes = b"hello, world\n"

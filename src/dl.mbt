@@ -20,7 +20,7 @@ extern "c" fn uv_lib_make() -> Lib = "moonbit_uv_lib_make"
 
 ///|
 #owned(filename, lib)
-extern "c" fn uv_dlopen(filename : Bytes, lib : Lib) -> Int = "moonbit_uv_dlopen"
+extern "c" fn uv_dlopen(filename : Bytes, lib : Lib) -> Int32 = "moonbit_uv_dlopen"
 
 ///|
 #owned(lib, name, ptr)
@@ -28,7 +28,7 @@ extern "c" fn uv_dlsym(
   lib : Lib,
   name : Bytes,
   ptr : Ref[@c.Pointer[Unit]],
-) -> Int = "moonbit_uv_dlsym"
+) -> Int32 = "moonbit_uv_dlsym"
 
 ///|
 #owned(lib)
@@ -44,7 +44,7 @@ pub fn Lib::open(filename : Bytes) -> Lib raise DlError {
   let lib = uv_lib_make()
   if uv_dlopen(filename, lib) != 0 {
     let ptr = uv_dlerror(lib)
-    let buf = @buffer.new()
+    let buf = Buffer()
     for i = 0; ptr[i] != 0; i = i + 1 {
       buf.write_byte(ptr[i])
     }
@@ -55,7 +55,7 @@ pub fn Lib::open(filename : Bytes) -> Lib raise DlError {
 
 ///|
 pub fn[T] Lib::symbol(lib : Lib, name : Bytes) -> T? {
-  let ptr = Ref::new(@c.Pointer::null())
+  let ptr = Ref(@c.Pointer::null())
   if uv_dlsym(lib, name, ptr) != 0 {
     return None
   }

@@ -18,14 +18,14 @@ extern "c" fn uv_utf16_length_as_wtf8(utf16 : String) -> UInt64 = "moonbit_uv_ut
 
 ///|
 #owned(utf16, wtf8)
-extern "c" fn uv_utf16_to_wtf8(utf16 : String, wtf8 : Bytes) -> Int = "moonbit_uv_utf16_to_wtf8"
+extern "c" fn uv_utf16_to_wtf8(utf16 : String, wtf8 : Bytes) -> Int32 = "moonbit_uv_utf16_to_wtf8"
 
 ///|
 pub fn string_to_wtf8(utf16 : String) -> Bytes {
   let length = uv_utf16_length_as_wtf8(utf16).to_int()
   let wtf8 = Bytes::make(length, 0)
   let result = uv_utf16_to_wtf8(utf16, wtf8)
-  guard result == 0
+  guard! result == 0
   wtf8
 }
 

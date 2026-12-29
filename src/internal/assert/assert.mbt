@@ -37,15 +37,8 @@ pub fn n(x : Bool, msg? : String, loc~ : SourceLoc) -> Unit raise {
 }
 
 ///|
-fn[T : Show] debug_string(t : T) -> String {
-  let buf = StringBuilder::new(size_hint=50)
-  t.output(buf)
-  buf.to_string()
-}
-
-///|
 #callsite(autofill(loc))
-pub fn[T : Eq + Show] eq(
+pub fn[T : Eq + @debug.Debug] eq(
   a : T,
   b : T,
   msg? : String,
@@ -54,7 +47,7 @@ pub fn[T : Eq + Show] eq(
   if a != b {
     let fail_msg = match msg {
       Some(msg) => msg
-      None => "`\{debug_string(a)} != \{debug_string(b)}`"
+      None => "`\{@debug.to_string(a)} != \{@debug.to_string(b)}`"
     }
     fail(fail_msg, loc~)
   }

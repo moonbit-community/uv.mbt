@@ -14,13 +14,13 @@
 
 ///|
 test "cond new" {
-  let _cond = Cond::new()
+  let _cond = @uv.Cond::new()
   inspect("cond created successfully", content="cond created successfully")
 }
 
 ///|
 test "cond signal and broadcast" {
-  let cond = Cond::new()
+  let cond = @uv.Cond::new()
   // These operations should work without error on a new condition variable
   cond.signal()
   cond.broadcast()
@@ -32,7 +32,7 @@ test "cond signal and broadcast" {
 
 ///|
 test "cond share" {
-  let cond = Cond::new()
+  let cond = @uv.Cond::new()
   let shared_cond = cond.share()
   // Both should be valid condition variables
   cond.signal()
@@ -42,8 +42,8 @@ test "cond share" {
 
 ///|
 test "cond timedwait timeout" {
-  let mutex = Mutex::new()
-  let cond = Cond::new()
+  let mutex = @uv.Mutex::new()
+  let cond = @uv.Cond::new()
   mutex.lock()
 
   // Test timeout (1 millisecond = 1,000,000 nanoseconds)
@@ -52,7 +52,7 @@ test "cond timedwait timeout" {
     cond.timedwait(mutex, timeout_ns)
     fail("Should have timed out")
   } catch {
-    Errno::ETIMEDOUT => ()
+    @uv.Errno::ETIMEDOUT => ()
     e => fail("Unexpected error: \{e}")
   }
   mutex.unlock()

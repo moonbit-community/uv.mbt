@@ -49,17 +49,17 @@
 type Check
 
 ///|
-pub impl ToHandle for Check with to_handle(check : Check) -> Handle = "%identity"
+pub impl ToHandle for Check with fn to_handle(check : Check) -> Handle = "%identity"
 
 ///|
-pub impl ToHandle for Check with of_handle(handle : Handle) -> Check = "%identity"
+pub impl ToHandle for Check with fn of_handle(handle : Handle) -> Check = "%identity"
 
 ///|
 extern "c" fn uv_check_make() -> Check = "moonbit_uv_check_make"
 
 ///|
 #owned(uv, check)
-extern "c" fn uv_check_init(uv : Loop, check : Check) -> Int = "moonbit_uv_check_init"
+extern "c" fn uv_check_init(uv : Loop, check : Check) -> Int32 = "moonbit_uv_check_init"
 
 ///|
 pub fn Check::new(self : Loop) -> Check raise Errno {
@@ -73,11 +73,11 @@ pub fn Check::new(self : Loop) -> Check raise Errno {
 
 ///|
 #owned(check)
-extern "c" fn uv_check_start(check : Check, cb : (Check) -> Unit) -> Int = "moonbit_uv_check_start"
+extern "c" fn uv_check_start(check : Check, cb : (Check) -> Unit) -> Int32 = "moonbit_uv_check_start"
 
 ///|
 #owned(check)
-extern "c" fn uv_check_stop(check : Check) -> Int = "moonbit_uv_check_stop"
+extern "c" fn uv_check_stop(check : Check) -> Int32 = "moonbit_uv_check_stop"
 
 ///|
 pub fn Check::start(self : Check, cb : (Check) -> Unit) -> Unit raise Errno {

@@ -18,7 +18,7 @@ test "Poll::socket" {
   let errors = []
   let socks = @uv.socketpair(
     @uv.SockType::stream(),
-    (PipeFlags::new(), PipeFlags::new()),
+    (@uv.PipeFlags::new(), @uv.PipeFlags::new()),
   )
   let reader = @uv.Tcp::new(uv)
   reader.open(socks.0)
@@ -28,7 +28,7 @@ test "Poll::socket" {
   let data : Bytes = b"hello"
   let mut readable = false
   poll.start(
-    PollEvent::readable(),
+    @uv.PollEvent::readable(),
     (_, events) => {
       if events.is_readable() {
         readable = true

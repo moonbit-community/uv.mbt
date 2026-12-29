@@ -33,7 +33,7 @@ extern "c" fn uv_cond_make() -> Cond = "moonbit_uv_cond_make"
 
 ///|
 #owned(cond)
-extern "c" fn uv_cond_init(cond : Cond) -> Int = "moonbit_uv_cond_init"
+extern "c" fn uv_cond_init(cond : Cond) -> Int32 = "moonbit_uv_cond_init"
 
 ///|
 pub fn Cond::new() -> Cond raise Errno {
@@ -67,7 +67,7 @@ extern "c" fn uv_cond_timedwait(
   cond : Cond,
   mutex : Mutex,
   timeout : UInt64,
-) -> Int = "moonbit_uv_cond_timedwait"
+) -> Int32 = "moonbit_uv_cond_timedwait"
 
 ///|
 /// Signal one waiting thread.
@@ -128,7 +128,7 @@ pub fn Cond::timedwait(
 }
 
 ///|
-pub impl Share for Cond with share(self : Cond) -> Cond {
+pub impl Share for Cond with fn share(self : Cond) -> Cond {
   let other = uv_cond_make()
   uv_cond_copy(self, other)
   return other

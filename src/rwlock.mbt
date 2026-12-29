@@ -21,7 +21,7 @@ extern "c" fn uv_rwlock_make() -> RwLock = "moonbit_uv_rwlock_make"
 
 ///|
 #owned(rwlock)
-extern "c" fn uv_rwlock_init(rwlock : RwLock) -> Int = "moonbit_uv_rwlock_init"
+extern "c" fn uv_rwlock_init(rwlock : RwLock) -> Int32 = "moonbit_uv_rwlock_init"
 
 ///|
 pub fn RwLock::new() -> RwLock raise Errno {
@@ -43,7 +43,7 @@ extern "c" fn uv_rwlock_rdlock(rwlock : RwLock) = "moonbit_uv_rwlock_rdlock"
 
 ///|
 #owned(rwlock)
-extern "c" fn uv_rwlock_tryrdlock(rwlock : RwLock) -> Int = "moonbit_uv_rwlock_tryrdlock"
+extern "c" fn uv_rwlock_tryrdlock(rwlock : RwLock) -> Int32 = "moonbit_uv_rwlock_tryrdlock"
 
 ///|
 #owned(rwlock)
@@ -55,7 +55,7 @@ extern "c" fn uv_rwlock_wrlock(rwlock : RwLock) = "moonbit_uv_rwlock_wrlock"
 
 ///|
 #owned(rwlock)
-extern "c" fn uv_rwlock_trywrlock(rwlock : RwLock) -> Int = "moonbit_uv_rwlock_trywrlock"
+extern "c" fn uv_rwlock_trywrlock(rwlock : RwLock) -> Int32 = "moonbit_uv_rwlock_trywrlock"
 
 ///|
 #owned(rwlock)
@@ -98,7 +98,7 @@ pub fn RwLock::wrunlock(self : RwLock) -> Unit {
 }
 
 ///|
-pub impl Share for RwLock with share(self : RwLock) -> RwLock {
+pub impl Share for RwLock with fn share(self : RwLock) -> RwLock {
   let other = uv_rwlock_make()
   uv_rwlock_copy(self, other)
   return other

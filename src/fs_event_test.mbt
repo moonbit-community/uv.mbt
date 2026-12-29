@@ -20,10 +20,10 @@ test "fs_event" {
   let uv = @uv.Loop::new()
   let fs_event = @uv.FsEvent::new(uv)
   let errors : Array[Error] = []
-  let events : Array[(Bytes?, Array[FsEventType])] = []
+  let events : Array[(Bytes?, Array[@uv.FsEventType])] = []
   fs_event.start(
     b"test/fixtures/",
-    FsEventFlags::new(),
+    @uv.FsEventFlags::new(),
     fn(_, name, types) { events.push((name, types)) },
     fn(_, _, errno) {
       errors.push(errno)

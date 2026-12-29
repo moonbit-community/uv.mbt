@@ -15,16 +15,16 @@
 ///|
 test "native_thread_test" {
   let buffer = []
-  let thread = Thread::new(() => buffer.push("thread!"))
+  let thread = @uv.Thread::new(() => buffer.push("thread!"))
   buffer.push("main")
   thread.join()
   buffer.push("joined")
   json_inspect(buffer.last(), content=["joined"])
-  assert_true(Thread::self() == Thread::self())
-  let current = Thread::self()
+  assert_true(@uv.Thread::self() == @uv.Thread::self())
+  let current = @uv.Thread::self()
   let mut error = None
-  let thread = Thread::new(fn() {
-    assert_false(Thread::self() == current) catch {
+  let thread = @uv.Thread::new(fn() {
+    assert_false(@uv.Thread::self() == current) catch {
       e => error = Some(e)
     }
   })

@@ -20,10 +20,10 @@ extern "c" fn uv_barrier_make() -> Barrier = "moonbit_uv_barrier_make"
 
 ///|
 #owned(barrier)
-extern "c" fn uv_barrier_init(barrier : Barrier, count : UInt) -> Int = "moonbit_uv_barrier_init"
+extern "c" fn uv_barrier_init(barrier : Barrier, count : UInt32) -> Int32 = "moonbit_uv_barrier_init"
 
 ///|
-pub fn Barrier::new(count : UInt) -> Barrier raise Errno {
+pub fn Barrier::new(count : UInt32) -> Barrier raise Errno {
   let barrier = uv_barrier_make()
   let status = uv_barrier_init(barrier, count)
   if status != 0 {
@@ -34,7 +34,7 @@ pub fn Barrier::new(count : UInt) -> Barrier raise Errno {
 
 ///|
 #owned(barrier)
-extern "c" fn uv_barrier_wait(barrier : Barrier) -> Int = "moonbit_uv_barrier_wait"
+extern "c" fn uv_barrier_wait(barrier : Barrier) -> Int32 = "moonbit_uv_barrier_wait"
 
 ///|
 pub fn Barrier::wait(self : Barrier) -> Bool raise Errno {

@@ -13,7 +13,7 @@
 // limitations under the License.
 
 ///|
-fn test_close(uv : @uv.Loop, file : @uv.File, error : Ref[Errno?]) -> Unit {
+fn test_close(uv : @uv.Loop, file : @uv.File, error : Ref[@uv.Errno?]) -> Unit {
   try uv.fs_close(file, () => (), e => error.val = Some(e)) |> ignore() catch {
     e => error.val = Some(e)
   }
@@ -25,9 +25,9 @@ fn test_write(
   file : @uv.File,
   buffer : @buffer.Buffer,
   bytes : Bytes,
-  start : Int,
-  count : Int,
-  error : Ref[Errno?],
+  start : Int32,
+  count : Int32,
+  error : Ref[@uv.Errno?],
 ) -> Unit {
   buffer.write_bytesview(bytes[start:start + count])
   test_read(uv, file, buffer, bytes, error)
@@ -39,7 +39,7 @@ fn test_read(
   file : @uv.File,
   buffer : @buffer.Buffer,
   bytes : Bytes,
-  error : Ref[Errno?],
+  error : Ref[@uv.Errno?],
 ) -> Unit {
   try
     uv.fs_read(
@@ -112,8 +112,8 @@ test "open/directory" {
 ///|
 test "read" {
   let uv = @uv.Loop::new()
-  let error = Ref::new(None)
-  let buffer = @buffer.new()
+  let error = Ref(None)
+  let buffer = Buffer()
   uv.fs_open(
     b"test/fixtures/example.txt",
     @uv.OpenFlags::read_only(),
@@ -138,7 +138,7 @@ test "read/sync" {
     @uv.OpenFlags::read_only(),
     0,
   )
-  let buffer = @buffer.new()
+  let buffer = Buffer()
   let bytes = Bytes::make(1024, 0)
   for count = uv.fs_read_sync(file, [bytes])
       count > 0

@@ -14,7 +14,7 @@
 
 ///|
 test "sem new and basic operations" {
-  let sem = Sem::new(1U)
+  let sem = @uv.Sem::new(1U)
 
   // Test wait on available semaphore
   sem.wait()
@@ -36,7 +36,7 @@ test "sem new and basic operations" {
 
 ///|
 test "sem with initial value 0" {
-  let sem = Sem::new(0U)
+  let sem = @uv.Sem::new(0U)
 
   // Test trywait on empty semaphore
   try {
@@ -55,7 +55,7 @@ test "sem with initial value 0" {
 
 ///|
 test "sem with initial value > 1" {
-  let sem = Sem::new(3U)
+  let sem = @uv.Sem::new(3U)
 
   // Test multiple waits
   sem.wait()
@@ -81,7 +81,7 @@ test "sem with initial value > 1" {
 
 ///|
 test "sem share functionality" {
-  let sem1 = Sem::new(1U)
+  let sem1 = @uv.Sem::new(1U)
   let sem2 = sem1.share()
 
   // Wait on the first semaphore
