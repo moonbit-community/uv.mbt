@@ -1,0 +1,127 @@
+----
+import {
+  "moonbitlang/core/argparse",
+  "moonbitlang/core/async/fs",
+  "moonbitlang/core/async/process",
+  "moonbitlang/core/env",
+  "moonbitlang/core/json",
+}
+----
+
+// Copyright 2026 International Digital Economy Academy
+//
+// Licensed under the Apache License, Version 2.0 (the "License");
+// you may not use this file except in compliance with the License.
+// You may obtain a copy of the License at
+//
+//     http://www.apache.org/licenses/LICENSE-2.0
+//
+// Unless required by applicable law or agreed to in writing, software
+// distributed under the License is distributed on an "AS IS" BASIS,
+// WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+// See the License for the specific language governing permissions and
+// limitations under the License.
+
+///|
+fn log_info(msg : String) -> Unit {
+  println("INFO: \{msg}")
+}
+
+///|
+async fn clang_format(write : Bool) -> Unit {
+  log_info("formatting C files: write = \{write}")
+  let files : Array[String] = []
+  let entries = @fs.readdir("src", sort=true)
+  for name in entries {
+    if name.has_prefix("uv#") {
+      continue
+    }
+    if !(name.has_suffix(".c") || name.has_suffix(".h")) {
+      continue
+    }
+    let path = "src/\{name}"
+    if @fs.kind(path) is Regular {
+      files.push(path)
+      log_info("file \{path} will be checked")
+    }
+  }
+  if files.is_empty() {
+    return
+  }
+  let args : Array[String] = if write {
+    ["-i"]
+  } else {
+    ["--dry-run", "--Werror"]
+  }
+  for file in files {
+    args.push(file)
+  }
+  @process.run("clang-format", args, stdout=Inherit, stderr=Inherit, accepted_exit_code=code => {
+    code == 0
+  })
+  |> ignore
+}
+
+///|
+async fn json_format(write : Bool) -> Unit {
+  log_info("formatting JSON files: write = \{write}")
+  let files : Array[String] = ["moon.mod.json"]
+  for path in files {
+    if !@fs.exists(path) {
+      continue
+    }
+    log_info("file \{path} will be checked")
+    let text = @fs.read_text(path).replace_all(old="\r\n", new="\n")
+    let parsed = @json.parse(text)
+    let formatted = parsed.stringify(indent=2) + "\n"
+    if text != formatted {
+      if write {
+        @fs.write_text(path, formatted, create_mode=CreateOrTruncate)
+      } else {
+        fail("File \{path} is not properly formatted")
+      }
+    }
+  }
+}
+
+///|
+async fn moon_fmt(write : Bool) -> Unit {
+  log_info("formatting MoonBit files: write = \{write}")
+  let args : Array[String] = if write { ["fmt"] } else { ["fmt", "--check"] }
+  @process.run("moon", args, stdout=Inherit, stderr=Inherit, accepted_exit_code=code => {
+    code == 0
+  })
+  |> ignore
+}
+
+///|
+fn main {
+  let cmd = @argparse.Command("format", about="Check code format", flags=[
+    @argparse.FlagArg("write", long="write", about="Write changes to files"),
+  ])
+  let argv = @env.args()[1:]
+  let matches = match cmd.parse_outcome(argv~) {
+    Parsed(m) => m
+    Help(text) => {
+      println(text)
+      return
+    }
+    Version(text) => {
+      println(text)
+      return
+    }
+    Failed(err) => {
+      println(err)
+      @env.exit(2)
+    }
+  }
+  let write = matches.flags.get("write").unwrap_or(false)
+  if write {
+    log_info("Writing code format changes")
+  } else {
+    log_info("Checking code format")
+  }
+  clang_format(write)
+  json_format(write)
+  moon_fmt(write)
+}

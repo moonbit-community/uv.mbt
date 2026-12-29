@@ -1,0 +1,310 @@
+----
+import {
+  "moonbitlang/core/argparse",
+  "moonbitlang/core/async/fs",
+  "moonbitlang/core/async/process",
+  "moonbitlang/core/env",
+  "moonbitlang/core/json",
+  "moonbitlang/core/path",
+}
+----
+
+// Copyright 2026 International Digital Economy Academy
+//
+// Licensed under the Apache License, Version 2.0 (the "License");
+// you may not use this file except in compliance with the License.
+// You may obtain a copy of the License at
+//
+//     http://www.apache.org/licenses/LICENSE-2.0
+//
+// Unless required by applicable law or agreed to in writing, software
+// distributed under the License is distributed on an "AS IS" BASIS,
+// WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+// See the License for the specific language governing permissions and
+// limitations under the License.
+
+///|
+priv enum Platform {
+  Linux
+  Darwin
+  Windows
+}
+
+///|
+async fn detect_platform() -> Platform {
+  if @path.sep == '\\' {
+    return Windows
+  }
+  let res = @process.run("uname", ["-s"], stdout=Collect, stderr=Discard, accepted_exit_code=code => {
+    code == 0
+  })
+  let os = res.stdout_text().trim().to_owned()
+  match os {
+    "Linux" => Linux
+    "Darwin" => Darwin
+    _ => fail("Unsupported platform: \{os}")
+  }
+}
+
+///|
+async fn find_in_path(binary : String) -> String? {
+  match @env.get_env_var("PATH") {
+    None => None
+    Some(path_env) => {
+      let delim = @path.delimiter.to_string()
+      for dir in path_env.split(delim) {
+        let dir_str = dir.to_owned()
+        if dir_str == "" {
+          continue
+        }
+        let candidate = "\{dir_str}/\{binary}"
+        if @fs.exists(candidate) && @fs.can_execute(candidate) {
+          return Some(candidate)
+        }
+      }
+      None
+    }
+  }
+}
+
+///|
+async fn macos_flags() -> Map[String, String] {
+  let brew = match find_in_path("brew") {
+    Some(p) => p
+    None =>
+      if @fs.exists("/opt/homebrew/bin/brew") {
+        "/opt/homebrew/bin/brew"
+      } else {
+        fail("Homebrew is not installed or not in PATH")
+      }
+  }
+  let llvm_opts = ["llvm", "llvm@18", "llvm@19", "llvm@15", "llvm@13"]
+  for llvm in llvm_opts {
+    let res = @process.run(
+      brew,
+      ["--prefix", llvm],
+      stdout=Collect,
+      stderr=Discard,
+      accepted_exit_code=_ => true,
+    )
+    if res.exit_code != 0 {
+      continue
+    }
+    let llvm_prefix = res.stdout_text().trim().to_owned()
+    let clang_path = "\{llvm_prefix}/bin/clang"
+    if @fs.exists(clang_path) {
+      return { "cc": clang_path, "stub-cc": clang_path }
+    }
+  }
+  println("Warning: No LLVM installation found, using GCC-14")
+  { "stub-cc": "gcc-14", "cc": "gcc-14" }
+}
+
+///|
+fn linux_flags() -> Map[String, String] {
+  { "stub-cc": "gcc", "cc": "gcc" }
+}
+
+///|
+fn windows_flags() -> Map[String, String] {
+  {
+    "stub-cc": "cl",
+    "stub-cc-flags": "/DEBUG /fsanitize=address",
+    "cc": "cl",
+    "cc-flags": "/DEBUG /fsanitize=address",
+  }
+}
+
+///|
+fn flags_to_json(flags : Map[String, String]) -> Json {
+  let obj : Map[String, Json] = Map([])
+  for k, v in flags {
+    obj[k] = Json::string(v)
+  }
+  Json::object(obj)
+}
+
+///|
+async fn modify_moon_pkg(
+  moon_pkg_path : String,
+  flags : Map[String, String],
+) -> String {
+  let moon_pkg_text = @fs.read_text(moon_pkg_path)
+  let native_flags = flags_to_json(flags).stringify()
+  let link_option = "  link: { \"native\": \{native_flags} },\n"
+  let content = if moon_pkg_text.contains("options(\r\n") {
+    moon_pkg_text.replace_all(
+      old="options(\r\n",
+      new="options(\r\n" + link_option,
+    )
+  } else {
+    moon_pkg_text.replace_all(old="options(\n", new="options(\n" + link_option)
+  }
+  @fs.write_text(moon_pkg_path, content, create_mode=CreateOrTruncate)
+  moon_pkg_text
+}
+
+///|
+fn get_opt(matches : @argparse.Matches, name : String) -> String? {
+  match matches.values.get(name) {
+    Some(arr) if !arr.is_empty() => Some(arr[0])
+    _ => None
+  }
+}
+
+///|
+fn main {
+  let cmd = @argparse.Command(
+    "test",
+    about="Run MoonBit tests with specified target",
+    options=[
+      @argparse.OptionArg(
+        "target",
+        long="target",
+        about="Target platform (e.g., native, llvm, js, wasm)",
+      ),
+      @argparse.OptionArg(
+        "package",
+        short='p',
+        long="package",
+        about="Package name to test",
+      ),
+      @argparse.OptionArg(
+        "file",
+        short='f',
+        long="file",
+        about="File to test, relative to the package directory",
+      ),
+      @argparse.OptionArg(
+        "index",
+        short='i',
+        long="index",
+        about="Index of the test to run, if applicable",
+      ),
+    ],
+  )
+  let argv = @env.args()[1:]
+  let matches = match cmd.parse_outcome(argv~) {
+    Parsed(m) => m
+    Help(text) => {
+      println(text)
+      return
+    }
+    Version(text) => {
+      println(text)
+      return
+    }
+    Failed(err) => {
+      println(err)
+      @env.exit(2)
+    }
+  }
+
+  let target = get_opt(matches, "target")
+  let pkg = get_opt(matches, "package")
+  let file = get_opt(matches, "file")
+  let index = get_opt(matches, "index")
+
+  let check_args : Array[String] = ["check"]
+  match target {
+    Some(t) => {
+      check_args.push("--target")
+      check_args.push(t)
+    }
+    None => ()
+  }
+  @process.run("moon", check_args, stdout=Inherit, stderr=Inherit, accepted_exit_code=code => {
+    code == 0
+  })
+  |> ignore
+
+  let platform = detect_platform()
+  let flags = match platform {
+    Linux => linux_flags()
+    Darwin => macos_flags()
+    Windows => windows_flags()
+  }
+
+  let uv_pkg_path = "src/moon.pkg"
+  let uv_pkg_text = modify_moon_pkg(uv_pkg_path, flags)
+  let cc_sh_path = "scripts/cc.sh"
+
+  let run_result : Result[Unit, Error] = try {
+    println("==============================================")
+    println("Running test with the following configuration:")
+    println("----------------------------------------------")
+    println(flags_to_json(flags).stringify(indent=2))
+    println("----------------------------------------------")
+
+    let extra_env : Map[String, String] = Map([])
+    match platform {
+      Windows => ()
+      Linux | Darwin => {
+        let cc = flags.get("cc").unwrap()
+        @fs.write_text(
+          cc_sh_path,
+          "#!/bin/sh\nexec \"\{cc}\" -g -fsanitize=address \"$@\"\n",
+          create_mode=CreateOrTruncate,
+        )
+        @fs.chmod(cc_sh_path, 0o755)
+        extra_env["MOON_CC"] = @fs.realpath(cc_sh_path)
+        extra_env["MOON_AR"] = "/usr/bin/ar"
+        extra_env["ASAN_OPTIONS"] = "detect_leaks=1"
+        let lsan_suppressions = @fs.realpath(".lsan-suppressions")
+        extra_env["LSAN_OPTIONS"] = "suppressions=\{lsan_suppressions}"
+      }
+    }
+
+    let test_args : Array[String] = ["test", "-v"]
+    match target {
+      Some(t) => {
+        test_args.push("--target")
+        test_args.push(t)
+      }
+      None => ()
+    }
+    match pkg {
+      Some(p) => {
+        test_args.push("-p")
+        test_args.push(p)
+      }
+      None => ()
+    }
+    match file {
+      Some(f) => {
+        test_args.push("-f")
+        test_args.push(f)
+      }
+      None => ()
+    }
+    match index {
+      Some(i) => {
+        test_args.push("-i")
+        test_args.push(i)
+      }
+      None => ()
+    }
+
+    @process.run(
+      "moon",
+      test_args,
+      extra_env~,
+      inherit_env=true,
+      stdout=Inherit,
+      stderr=Inherit,
+      accepted_exit_code=code => code == 0,
+    )
+    |> ignore
+    Ok(())
+  } catch {
+    err => Err(err)
+  }
+
+  @fs.write_text(uv_pkg_path, uv_pkg_text, create_mode=CreateOrTruncate)
+  @fs.remove(cc_sh_path, allow_missing=true)
+
+  match run_result {
+    Ok(_) => ()
+    Err(err) => raise err
+  }
+}

@@ -1,0 +1,179 @@
+----
+import {
+  "moonbitlang/core/argparse",
+  "moonbitlang/core/async/fs",
+  "moonbitlang/core/async/process",
+  "moonbitlang/core/env",
+  "moonbitlang/core/json",
+}
+----
+
+// Copyright 2026 International Digital Economy Academy
+//
+// Licensed under the Apache License, Version 2.0 (the "License");
+// you may not use this file except in compliance with the License.
+// You may obtain a copy of the License at
+//
+//     http://www.apache.org/licenses/LICENSE-2.0
+//
+// Unless required by applicable law or agreed to in writing, software
+// distributed under the License is distributed on an "AS IS" BASIS,
+// WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+// See the License for the specific language governing permissions and
+// limitations under the License.
+
+///|
+async fn copy_file(src : String, dst : String) -> Unit {
+  let bytes = @fs.read_binary(src)
+  @fs.write_binary(dst, bytes, create_mode=CreateOrTruncate)
+}
+
+///|
+async fn copy_tree(src : String, dst : String) -> Unit {
+  @fs.mkdir(dst, recursive=true, allow_existing=true)
+  let entries = @fs.readdir(src, include_hidden=true, sort=true)
+  for name in entries {
+    let src_child = "\{src}/\{name}"
+    let dst_child = "\{dst}/\{name}"
+    if @fs.kind(src_child) is Directory {
+      copy_tree(src_child, dst_child)
+    } else {
+      copy_file(src_child, dst_child)
+    }
+  }
+}
+
+///|
+async fn remove_test_files(dir : String) -> Unit {
+  let entries = @fs.readdir(dir, include_hidden=true, sort=true)
+  for name in entries {
+    let child = "\{dir}/\{name}"
+    if @fs.kind(child) is Directory {
+      remove_test_files(child)
+    } else if name.has_suffix("_test.mbt") {
+      @fs.remove(child)
+    }
+  }
+}
+
+///|
+async fn remove_pre_build(path : String) -> Unit {
+  if !@fs.exists(path) {
+    return
+  }
+  let parsed = @json.parse(@fs.read_text(path))
+  match parsed {
+    Object(obj) =>
+      if obj.contains("pre-build") {
+        obj.remove("pre-build")
+        @fs.write_text(
+          path,
+          Json::object(obj).stringify(indent=2),
+          create_mode=CreateOrTruncate,
+        )
+      }
+    _ => ()
+  }
+}
+
+///|
+async fn publish_to(
+  directory : String,
+  test_pkg : Bool,
+  publish : Bool,
+) -> Unit {
+  @fs.remove(directory, recursive=true, allow_missing=true)
+  @fs.mkdir(directory, recursive=true, allow_existing=true)
+  copy_tree("src", "\{directory}/src")
+  remove_pre_build("\{directory}/src/moon.pkg.json")
+
+  @fs.remove("\{directory}/src/.gitignore", allow_missing=true)
+
+  if !test_pkg {
+    remove_test_files(directory)
+  }
+
+  for file in ["README.md", "LICENSE", "moon.mod.json"] {
+    if @fs.exists(file) {
+      copy_file(file, "\{directory}/\{file}")
+    }
+  }
+  if !@fs.exists("moon.mod.json") && @fs.exists("moon.mod") {
+    copy_file("moon.mod", "\{directory}/moon.mod")
+  }
+
+  if test_pkg {
+    copy_tree("test", "\{directory}/test")
+    @process.run(
+      "moon",
+      ["test", "--target", "native"],
+      cwd=directory,
+      stdout=Inherit,
+      stderr=Inherit,
+      accepted_exit_code=code => code == 0,
+    )
+    |> ignore
+    @process.run(
+      "moon",
+      ["clean"],
+      cwd=directory,
+      stdout=Inherit,
+      stderr=Inherit,
+      accepted_exit_code=code => code == 0,
+    )
+    |> ignore
+    @fs.remove("\{directory}/.mooncakes", recursive=true, allow_missing=true)
+    @fs.remove("\{directory}/test", recursive=true, allow_missing=true)
+  }
+
+  if publish {
+    @process.run(
+      "moon",
+      ["publish"],
+      cwd=directory,
+      stdout=Inherit,
+      stderr=Inherit,
+      accepted_exit_code=code => code == 0,
+    )
+    |> ignore
+  }
+}
+
+///|
+fn main {
+  let cmd = @argparse.Command(
+    "publish",
+    about="Package Moon for distribution.",
+    flags=[
+      @argparse.FlagArg(
+        "test",
+        long="test",
+        about="Run tests before packaging.",
+      ),
+      @argparse.FlagArg(
+        "publish",
+        long="publish",
+        about="Publish the package to the specified directory.",
+      ),
+    ],
+  )
+  let argv = @env.args()[1:]
+  let matches = match cmd.parse_outcome(argv~) {
+    Parsed(m) => m
+    Help(text) => {
+      println(text)
+      return
+    }
+    Version(text) => {
+      println(text)
+      return
+    }
+    Failed(err) => {
+      println(err)
+      @env.exit(2)
+    }
+  }
+  let test_pkg = matches.flags.get("test").unwrap_or(false)
+  let publish = matches.flags.get("publish").unwrap_or(false)
+  publish_to("publish", test_pkg, publish)
+}

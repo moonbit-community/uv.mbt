@@ -1,0 +1,455 @@
+----
+import {
+  "moonbitlang/core/argparse",
+  "moonbitlang/core/async/fs",
+  "moonbitlang/core/async/http",
+  "moonbitlang/core/async/process",
+  "moonbitlang/core/env",
+}
+----
+
+// Copyright 2026 International Digital Economy Academy
+//
+// Licensed under the Apache License, Version 2.0 (the "License");
+// you may not use this file except in compliance with the License.
+// You may obtain a copy of the License at
+//
+//     http://www.apache.org/licenses/LICENSE-2.0
+//
+// Unless required by applicable law or agreed to in writing, software
+// distributed under the License is distributed on an "AS IS" BASIS,
+// WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+// See the License for the specific language governing permissions and
+// limitations under the License.
+
+///|
+let defines : String =
+  #|#ifdef _WIN32
+  #|#define WIN32_LEAN_AND_MEAN
+  #|#define _WIN32_WINNT 0x0A00
+  #|#define _CRT_DECLARE_NONSTDC_NAMES 0
+  #|#else
+  #|#define _FILE_OFFSET_BITS 64
+  #|#define _LARGEFILE_SOURCE
+  #|#endif
+  #|
+  #|#ifdef __APPLE__
+  #|#define _DARWIN_UNLIMITED_SELECT 1
+  #|#define _DARWIN_USE_64_BIT_INODE 1
+  #|#endif
+  #|
+  #|#ifdef __linux__
+  #|#define _GNU_SOURCE
+  #|#define _POSIX_C_SOURCE 200112
+  #|#endif
+  #|
+
+///|
+fn normalize_posix(path : String) -> String {
+  let parts : Array[String] = []
+  for seg in path.replace_all(old="\\", new="/").split("/") {
+    let s = seg.to_owned()
+    if s == "" || s == "." {
+      continue
+    }
+    if s == ".." {
+      if !parts.is_empty() && parts[parts.length() - 1] != ".." {
+        ignore(parts.pop())
+      } else {
+        parts.push("..")
+      }
+    } else {
+      parts.push(s)
+    }
+  }
+  parts.join("/")
+}
+
+///|
+fn posix_parent(path : String) -> String {
+  let norm = normalize_posix(path)
+  let parts : Array[String] = []
+  for seg in norm.split("/") {
+    parts.push(seg.to_owned())
+  }
+  if parts.length() <= 1 {
+    return ""
+  }
+  ignore(parts.pop())
+  parts.join("/")
+}
+
+///|
+fn posix_join(a : String, b : String) -> String {
+  if a == "" {
+    normalize_posix(b)
+  } else if b == "" {
+    normalize_posix(a)
+  } else {
+    normalize_posix("\{a}/\{b}")
+  }
+}
+
+///|
+fn relative_to_base(path : String, base : String) -> String? {
+  let norm_path = normalize_posix(path)
+  let norm_base = normalize_posix(base)
+  let prefix = norm_base + "/"
+  if norm_path.has_prefix(prefix) {
+    Some(norm_path[prefix.length():].to_owned())
+  } else {
+    None
+  }
+}
+
+///|
+priv struct Project {
+  source : String
+  target : String
+  include_dirs : Array[String]
+  prefix : String
+  copied : Set[String]
+}
+
+///|
+fn Project::new(
+  source : String,
+  target : String,
+  include_dirs : Array[String],
+  prefix : String,
+) -> Project {
+  {
+    source: normalize_posix(source),
+    target: normalize_posix(target),
+    include_dirs: include_dirs.map(normalize_posix),
+    prefix,
+    copied: Set([]),
+  }
+}
+
+///|
+fn Project::mangle(self : Project, rel_source : String) -> String {
+  let norm = normalize_posix(rel_source)
+  let parts : Array[String] = [self.prefix]
+  for seg in norm.split("/") {
+    let s = seg.to_owned()
+    if s != "" {
+      parts.push(s)
+    }
+  }
+  parts.join("#")
+}
+
+///|
+fn Project::condition(
+  _self : Project,
+  cond : String,
+  content : String,
+) -> String {
+  "#if \{cond}\n\{content}\n#endif\n"
+}
+
+///|
+fn is_whitespace_char(c : Char) -> Bool {
+  c == ' ' ||
+  c == '\t' ||
+  c == '\n' ||
+  c == '\r' ||
+  c == '\u{0c}' ||
+  c == '\u{0b}'
+}
+
+///|
+async fn Project::relocate_header(
+  self : Project,
+  include_directories : Array[String],
+  header : String,
+  headers : Array[String],
+) -> String {
+  for directory in include_directories {
+    let candidate = posix_join(directory, header)
+    match relative_to_base(candidate, self.source) {
+      None => continue
+      Some(resolved) => {
+        let full_source = posix_join(self.source, resolved)
+        if !@fs.exists(full_source) {
+          continue
+        }
+        let relocated = self.mangle(resolved)
+        let full_target = posix_join(self.target, relocated)
+        if !@fs.exists(full_target) {
+          self.copy(resolved, prepare_defines=false, relocate=false)
+          headers.push(resolved)
+        }
+        return relocated
+      }
+    }
+  }
+  header
+}
+
+///|
+async fn Project::relocate(
+  self : Project,
+  rel_source : String,
+  content : String,
+) -> String {
+  let include_directories : Array[String] = [
+    posix_parent(posix_join(self.source, rel_source)),
+  ]
+  for dir in self.include_dirs {
+    include_directories.push(dir)
+  }
+  let headers : Array[String] = []
+  let chars = content.to_array()
+  let len = chars.length()
+  let out = StringBuilder()
+  let mut i = 0
+  while i < len {
+    if chars[i] == '#' {
+      let mut j = i + 1
+      let indent_buf = StringBuilder()
+      while j < len && is_whitespace_char(chars[j]) {
+        indent_buf.write_char(chars[j])
+        j += 1
+      }
+      let kw = "include \""
+      let kw_chars = kw.to_array()
+      let kw_len = kw_chars.length()
+      let mut matched_kw = j + kw_len <= len
+      if matched_kw {
+        for k in 0..<kw_len {
+          if chars[j + k] != kw_chars[k] {
+            matched_kw = false
+            break
+          }
+        }
+      }
+      if matched_kw {
+        let header_start = j + kw_len
+        let mut header_end = header_start
+        let mut found_quote = false
+        while header_end < len && chars[header_end] != '\n' {
+          if chars[header_end] == '"' {
+            found_quote = true
+            break
+          }
+          header_end += 1
+        }
+        if found_quote {
+          let header_buf = StringBuilder()
+          for k in header_start..<header_end {
+            header_buf.write_char(chars[k])
+          }
+          let header = header_buf.to_string()
+          let relocated = self.relocate_header(
+            include_directories, header, headers,
+          )
+          out.write_char('#')
+          out.write_string(indent_buf.to_string())
+          out.write_string("include \"")
+          out.write_string(relocated)
+          out.write_char('"')
+          i = header_end + 1
+          continue
+        }
+      }
+    }
+    out.write_char(chars[i])
+    i += 1
+  }
+  for hdr in headers {
+    self.copy(hdr, prepare_defines=false)
+  }
+  out.to_string()
+}
+
+///|
+async fn Project::copy(
+  self : Project,
+  rel_source : String,
+  prepare_defines~ : Bool = true,
+  relocate~ : Bool = true,
+  condition? : String,
+) -> Unit {
+  let target = self.mangle(rel_source)
+  let full_source = posix_join(self.source, rel_source)
+  let full_target = posix_join(self.target, target)
+  let mut content = @fs.read_text(full_source)
+  if prepare_defines {
+    content = defines + content
+  }
+  if relocate {
+    content = self.relocate(rel_source, content)
+  }
+  match condition {
+    Some(cond) => content = self.condition(cond, content)
+    None => ()
+  }
+  println("COPY \{full_source} -> \{full_target}")
+  @fs.write_text(full_target, content, create_mode=CreateOrTruncate)
+  self.copied.insert(target)
+}
+
+///|
+async fn configure(project : Project) -> Unit {
+  for
+    source in [
+      "src/fs-poll.c", "src/idna.c", "src/inet.c", "src/random.c", "src/strscpy.c",
+      "src/strtok.c", "src/thread-common.c", "src/threadpool.c", "src/timer.c", "src/uv-common.c",
+      "src/uv-data-getter-setters.c", "src/version.c",
+    ] {
+    project.copy(source)
+  }
+
+  for
+    source in [
+      "src/win/async.c", "src/win/core.c", "src/win/detect-wakeup.c", "src/win/dl.c",
+      "src/win/error.c", "src/win/fs.c", "src/win/fs-event.c", "src/win/getaddrinfo.c",
+      "src/win/getnameinfo.c", "src/win/handle.c", "src/win/loop-watcher.c", "src/win/pipe.c",
+      "src/win/thread.c", "src/win/poll.c", "src/win/process.c", "src/win/process-stdio.c",
+      "src/win/signal.c", "src/win/snprintf.c", "src/win/stream.c", "src/win/tcp.c",
+      "src/win/tty.c", "src/win/udp.c", "src/win/util.c", "src/win/winapi.c", "src/win/winsock.c",
+    ] {
+    project.copy(source, condition="defined(_WIN32)")
+  }
+
+  for
+    source in [
+      "src/unix/async.c", "src/unix/core.c", "src/unix/dl.c", "src/unix/fs.c", "src/unix/getaddrinfo.c",
+      "src/unix/getnameinfo.c", "src/unix/loop-watcher.c", "src/unix/loop.c", "src/unix/pipe.c",
+      "src/unix/poll.c", "src/unix/process.c", "src/unix/random-devurandom.c", "src/unix/signal.c",
+      "src/unix/stream.c", "src/unix/tcp.c", "src/unix/thread.c", "src/unix/tty.c",
+      "src/unix/udp.c",
+    ] {
+    project.copy(source, condition="!defined(_WIN32)")
+  }
+
+  for source in ["src/unix/proctitle.c"] {
+    project.copy(source, condition="defined(__APPLE__) || defined(__linux__)")
+  }
+
+  for
+    source in [
+      "src/unix/bsd-ifaddrs.c", "src/unix/kqueue.c", "src/unix/random-getentropy.c",
+      "src/unix/darwin-proctitle.c", "src/unix/darwin.c", "src/unix/fsevents.c",
+    ] {
+    project.copy(source, condition="defined(__APPLE__)")
+  }
+
+  for
+    source in [
+      "src/unix/linux.c", "src/unix/procfs-exepath.c", "src/unix/random-getrandom.c",
+      "src/unix/random-sysctl-linux.c",
+    ] {
+    project.copy(source, condition="defined(__linux__)")
+  }
+}
+
+///|
+async fn update_moon_pkg(project : Project, path : String) -> Unit {
+  let content = @fs.read_text(path)
+  let native_stubs : Array[String] = []
+  for copied in project.copied {
+    if copied.has_suffix(".c") {
+      native_stubs.push(copied)
+    }
+  }
+  native_stubs.sort_by((a, b) => a.lexical_compare(b))
+  native_stubs.push("uv.c")
+  let stub_lines = native_stubs.map(stub => "    \"\{stub}\"").join(",\n")
+  let new_stub_list = "\"native-stub\": [\n\{stub_lines},\n  ]"
+  let key = "\"native-stub\":"
+  guard content.find(key) is Some(start) else {
+    fail("Could not find \"native-stub\": in \{path}")
+  }
+  let after_key = start + key.length()
+  guard content[after_key:].find("[") is Some(rel_open) else {
+    fail("Could not find '[' after \"native-stub\": in \{path}")
+  }
+  let open_idx = after_key + rel_open
+  guard content[open_idx:].find("]") is Some(rel_close) else {
+    fail("Could not find ']' for \"native-stub\" in \{path}")
+  }
+  let end_idx = open_idx + rel_close + 1
+  let updated = content[:start].to_owned() +
+    new_stub_list +
+    content[end_idx:].to_owned()
+  @fs.write_text(path, updated, create_mode=CreateOrTruncate)
+}
+
+///|
+async fn download(url : String, target : String) -> Unit {
+  let mut current_url = url
+  for _ in 0..<10 {
+    let (resp, body) = @http.get(current_url)
+    if resp.code >= 300 && resp.code < 400 {
+      match resp.headers.get(@http.CaseInsensitiveString("location")) {
+        Some(loc) => {
+          current_url = loc
+          continue
+        }
+        None => fail("HTTP \{resp.code} redirect without Location header")
+      }
+    }
+    if resp.code != 200 {
+      fail(
+        "Failed to download \{current_url}: HTTP \{resp.code} \{resp.reason}",
+      )
+    }
+    @fs.write_binary(target, body.binary(), create_mode=CreateOrTruncate)
+    println("DOWNLOAD \{url} -> \{target}")
+    return
+  }
+  fail("Too many redirects while downloading \{url}")
+}
+
+///|
+async fn extract(tarball_path : String, target : String) -> Unit {
+  @process.run(
+    "tar",
+    ["-xzf", tarball_path, "-C", target],
+    stdout=Inherit,
+    stderr=Inherit,
+    accepted_exit_code=code => code == 0,
+  )
+  |> ignore
+  println("EXTRACT \{tarball_path} -> \{target}")
+}
+
+///|
+fn main {
+  let cmd = @argparse.Command(
+    "prepare",
+    about="Download and preprocess libuv C sources into src/",
+  )
+  let argv = @env.args()[1:]
+  match cmd.parse_outcome(argv~) {
+    Parsed(_) => ()
+    Help(text) => {
+      println(text)
+      return
+    }
+    Version(text) => {
+      println(text)
+      return
+    }
+    Failed(err) => {
+      println(err)
+      @env.exit(2)
+    }
+  }
+  let prepare = "prepare"
+  @fs.mkdir(prepare, recursive=true, allow_existing=true)
+  let tarball_url = "https://dist.libuv.org/dist/v1.51.0/libuv-v1.51.0.tar.gz"
+  let tarball_path = "\{prepare}/libuv-v1.51.0.tar.gz"
+  download(tarball_url, tarball_path)
+  extract(tarball_path, prepare)
+  let source = "\{prepare}/libuv-v1.51.0"
+  let target = "src"
+  @fs.mkdir(target, recursive=true, allow_existing=true)
+  let include_dirs = ["\{source}/include", "\{source}/src"]
+  let project = Project::new(source, target, include_dirs, "uv")
+  configure(project)
+  update_moon_pkg(project, "src/moon.pkg")
+}

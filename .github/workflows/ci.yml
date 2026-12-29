@@ -49,11 +49,11 @@ jobs:
 
       - name: Prepare libuv sources
         run: |
-          python3 scripts/prepare.py
+          moon run --target native scripts/prepare.mbtx
 
       - name: Run tests
         run: |
-          python3 scripts/test.py --target=native
+          moon run --target native scripts/test.mbtx -- --target=native
 
   test-tcc:
     strategy:
@@ -81,7 +81,7 @@ jobs:
 
       - name: Prepare libuv sources
         run: |
-          python3 scripts/prepare.py
+          moon run --target native scripts/prepare.mbtx
 
       - name: Run tests
         run: |
@@ -145,4 +145,4 @@ jobs:
 
       - name: Check formatting
         run: |
-          python3 scripts/format.py
+          moon run --target native scripts/format.mbtx
