@@ -24,8 +24,8 @@ extern "c" fn uv_queue_work(
   uv : Loop,
   req : Work,
   work_cb : (Work) -> Unit,
-  after_cb : (Work, Int) -> Unit,
-) -> Int = "moonbit_uv_queue_work"
+  after_cb : (Work, Int32) -> Unit,
+) -> Int32 = "moonbit_uv_queue_work"
 
 ///|
 pub fn Loop::queue_work(
@@ -49,7 +49,7 @@ pub fn Loop::queue_work(
 }
 
 ///|
-pub impl ToReq for Work with to_req(self : Work) -> Req = "%identity"
+pub impl ToReq for Work with fn to_req(self : Work) -> Req = "%identity"
 
 ///|
 pub impl Cancelable for Work

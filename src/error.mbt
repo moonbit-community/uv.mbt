@@ -14,13 +14,13 @@
 
 ///|
 #owned(bytes)
-extern "c" fn strerror_r(err : Int, bytes : Bytes) = "moonbit_uv_strerror_r"
+extern "c" fn strerror_r(err : Int32, bytes : Bytes) = "moonbit_uv_strerror_r"
 
 ///|
-fn strerror(errno : Int) -> Bytes {
+fn strerror(errno : Int32) -> Bytes {
   let bytes = Bytes::make(256, 0)
   strerror_r(errno, bytes)
-  let buffer = @buffer.new()
+  let buffer = Buffer()
   for byte in bytes {
     if byte == 0 {
       break
@@ -31,6 +31,7 @@ fn strerror(errno : Int) -> Bytes {
 }
 
 ///|
+#derive(Eq, Hash)
 pub(all) suberror Errno {
   E2BIG
   EACCES
@@ -117,16 +118,16 @@ pub(all) suberror Errno {
   ENODATA
   EUNATCH
   ENOEXEC
-} derive(Eq, Hash)
+}
 
 ///|
-let errno_messages : Map[Errno, Bytes] = Map::new()
+let errno_messages : Map[Errno, Bytes] = Map([])
 
 ///|
-let errno_errors : Map[Int, Errno] = Map::new()
+let errno_errors : Map[Int32, Errno] = Map([])
 
 ///|
-let errno_values : Map[Errno, Int] = Map::new()
+let errno_values : Map[Errno, Int32] = Map([])
 
 ///|
 fn init {
@@ -221,13 +222,13 @@ fn init {
 }
 
 ///|
-fn Errno::of_int(errno : Int) -> Errno {
+fn Errno::of_int(errno : Int32) -> Errno {
   guard errno_errors.get(errno) is Some(error) else { UNKNOWN }
   error
 }
 
 ///|
-fn Errno::to_int(self : Errno) -> Int {
+fn Errno::to_int(self : Errno) -> Int32 {
   guard errno_values.get(self) is Some(value) else { _UNKNOWN }
   value
 }
@@ -243,516 +244,516 @@ pub fn Errno::to_bytes(self : Errno) -> Bytes {
 }
 
 ///|
-pub impl Show for Errno with output(self : Errno, logger : &Logger) -> Unit {
+pub impl Show for Errno with fn output(self : Errno, logger : &Logger) -> Unit {
   logger.write_string(wtf8_to_string(self.to_bytes()))
 }
 
 ///|
-extern "c" fn uv_E2BIG() -> Int = "moonbit_uv_E2BIG"
+extern "c" fn uv_E2BIG() -> Int32 = "moonbit_uv_E2BIG"
 
 ///|
-extern "c" fn uv_EACCES() -> Int = "moonbit_uv_EACCES"
+extern "c" fn uv_EACCES() -> Int32 = "moonbit_uv_EACCES"
 
 ///|
-extern "c" fn uv_EADDRINUSE() -> Int = "moonbit_uv_EADDRINUSE"
+extern "c" fn uv_EADDRINUSE() -> Int32 = "moonbit_uv_EADDRINUSE"
 
 ///|
-extern "c" fn uv_EADDRNOTAVAIL() -> Int = "moonbit_uv_EADDRNOTAVAIL"
+extern "c" fn uv_EADDRNOTAVAIL() -> Int32 = "moonbit_uv_EADDRNOTAVAIL"
 
 ///|
-extern "c" fn uv_EAFNOSUPPORT() -> Int = "moonbit_uv_EAFNOSUPPORT"
+extern "c" fn uv_EAFNOSUPPORT() -> Int32 = "moonbit_uv_EAFNOSUPPORT"
 
 ///|
-extern "c" fn uv_EAGAIN() -> Int = "moonbit_uv_EAGAIN"
+extern "c" fn uv_EAGAIN() -> Int32 = "moonbit_uv_EAGAIN"
 
 ///|
-extern "c" fn uv_EAI_ADDRFAMILY() -> Int = "moonbit_uv_EAI_ADDRFAMILY"
+extern "c" fn uv_EAI_ADDRFAMILY() -> Int32 = "moonbit_uv_EAI_ADDRFAMILY"
 
 ///|
-extern "c" fn uv_EAI_AGAIN() -> Int = "moonbit_uv_EAI_AGAIN"
+extern "c" fn uv_EAI_AGAIN() -> Int32 = "moonbit_uv_EAI_AGAIN"
 
 ///|
-extern "c" fn uv_EAI_BADFLAGS() -> Int = "moonbit_uv_EAI_BADFLAGS"
+extern "c" fn uv_EAI_BADFLAGS() -> Int32 = "moonbit_uv_EAI_BADFLAGS"
 
 ///|
-extern "c" fn uv_EAI_BADHINTS() -> Int = "moonbit_uv_EAI_BADHINTS"
+extern "c" fn uv_EAI_BADHINTS() -> Int32 = "moonbit_uv_EAI_BADHINTS"
 
 ///|
-extern "c" fn uv_EAI_CANCELED() -> Int = "moonbit_uv_EAI_CANCELED"
+extern "c" fn uv_EAI_CANCELED() -> Int32 = "moonbit_uv_EAI_CANCELED"
 
 ///|
-extern "c" fn uv_EAI_FAIL() -> Int = "moonbit_uv_EAI_FAIL"
+extern "c" fn uv_EAI_FAIL() -> Int32 = "moonbit_uv_EAI_FAIL"
 
 ///|
-extern "c" fn uv_EAI_FAMILY() -> Int = "moonbit_uv_EAI_FAMILY"
+extern "c" fn uv_EAI_FAMILY() -> Int32 = "moonbit_uv_EAI_FAMILY"
 
 ///|
-extern "c" fn uv_EAI_MEMORY() -> Int = "moonbit_uv_EAI_MEMORY"
+extern "c" fn uv_EAI_MEMORY() -> Int32 = "moonbit_uv_EAI_MEMORY"
 
 ///|
-extern "c" fn uv_EAI_NODATA() -> Int = "moonbit_uv_EAI_NODATA"
+extern "c" fn uv_EAI_NODATA() -> Int32 = "moonbit_uv_EAI_NODATA"
 
 ///|
-extern "c" fn uv_EAI_NONAME() -> Int = "moonbit_uv_EAI_NONAME"
+extern "c" fn uv_EAI_NONAME() -> Int32 = "moonbit_uv_EAI_NONAME"
 
 ///|
-extern "c" fn uv_EAI_OVERFLOW() -> Int = "moonbit_uv_EAI_OVERFLOW"
+extern "c" fn uv_EAI_OVERFLOW() -> Int32 = "moonbit_uv_EAI_OVERFLOW"
 
 ///|
-extern "c" fn uv_EAI_PROTOCOL() -> Int = "moonbit_uv_EAI_PROTOCOL"
+extern "c" fn uv_EAI_PROTOCOL() -> Int32 = "moonbit_uv_EAI_PROTOCOL"
 
 ///|
-extern "c" fn uv_EAI_SERVICE() -> Int = "moonbit_uv_EAI_SERVICE"
+extern "c" fn uv_EAI_SERVICE() -> Int32 = "moonbit_uv_EAI_SERVICE"
 
 ///|
-extern "c" fn uv_EAI_SOCKTYPE() -> Int = "moonbit_uv_EAI_SOCKTYPE"
+extern "c" fn uv_EAI_SOCKTYPE() -> Int32 = "moonbit_uv_EAI_SOCKTYPE"
 
 ///|
-extern "c" fn uv_EALREADY() -> Int = "moonbit_uv_EALREADY"
+extern "c" fn uv_EALREADY() -> Int32 = "moonbit_uv_EALREADY"
 
 ///|
-extern "c" fn uv_EBADF() -> Int = "moonbit_uv_EBADF"
+extern "c" fn uv_EBADF() -> Int32 = "moonbit_uv_EBADF"
 
 ///|
-extern "c" fn uv_EBUSY() -> Int = "moonbit_uv_EBUSY"
+extern "c" fn uv_EBUSY() -> Int32 = "moonbit_uv_EBUSY"
 
 ///|
-extern "c" fn uv_ECANCELED() -> Int = "moonbit_uv_ECANCELED"
+extern "c" fn uv_ECANCELED() -> Int32 = "moonbit_uv_ECANCELED"
 
 ///|
-extern "c" fn uv_ECHARSET() -> Int = "moonbit_uv_ECHARSET"
+extern "c" fn uv_ECHARSET() -> Int32 = "moonbit_uv_ECHARSET"
 
 ///|
-extern "c" fn uv_ECONNABORTED() -> Int = "moonbit_uv_ECONNABORTED"
+extern "c" fn uv_ECONNABORTED() -> Int32 = "moonbit_uv_ECONNABORTED"
 
 ///|
-extern "c" fn uv_ECONNREFUSED() -> Int = "moonbit_uv_ECONNREFUSED"
+extern "c" fn uv_ECONNREFUSED() -> Int32 = "moonbit_uv_ECONNREFUSED"
 
 ///|
-extern "c" fn uv_ECONNRESET() -> Int = "moonbit_uv_ECONNRESET"
+extern "c" fn uv_ECONNRESET() -> Int32 = "moonbit_uv_ECONNRESET"
 
 ///|
-extern "c" fn uv_EDESTADDRREQ() -> Int = "moonbit_uv_EDESTADDRREQ"
+extern "c" fn uv_EDESTADDRREQ() -> Int32 = "moonbit_uv_EDESTADDRREQ"
 
 ///|
-extern "c" fn uv_EEXIST() -> Int = "moonbit_uv_EEXIST"
+extern "c" fn uv_EEXIST() -> Int32 = "moonbit_uv_EEXIST"
 
 ///|
-extern "c" fn uv_EFAULT() -> Int = "moonbit_uv_EFAULT"
+extern "c" fn uv_EFAULT() -> Int32 = "moonbit_uv_EFAULT"
 
 ///|
-extern "c" fn uv_EFBIG() -> Int = "moonbit_uv_EFBIG"
+extern "c" fn uv_EFBIG() -> Int32 = "moonbit_uv_EFBIG"
 
 ///|
-extern "c" fn uv_EHOSTUNREACH() -> Int = "moonbit_uv_EHOSTUNREACH"
+extern "c" fn uv_EHOSTUNREACH() -> Int32 = "moonbit_uv_EHOSTUNREACH"
 
 ///|
-extern "c" fn uv_EINTR() -> Int = "moonbit_uv_EINTR"
+extern "c" fn uv_EINTR() -> Int32 = "moonbit_uv_EINTR"
 
 ///|
-extern "c" fn uv_EINVAL() -> Int = "moonbit_uv_EINVAL"
+extern "c" fn uv_EINVAL() -> Int32 = "moonbit_uv_EINVAL"
 
 ///|
-extern "c" fn uv_EIO() -> Int = "moonbit_uv_EIO"
+extern "c" fn uv_EIO() -> Int32 = "moonbit_uv_EIO"
 
 ///|
-extern "c" fn uv_EISCONN() -> Int = "moonbit_uv_EISCONN"
+extern "c" fn uv_EISCONN() -> Int32 = "moonbit_uv_EISCONN"
 
 ///|
-extern "c" fn uv_EISDIR() -> Int = "moonbit_uv_EISDIR"
+extern "c" fn uv_EISDIR() -> Int32 = "moonbit_uv_EISDIR"
 
 ///|
-extern "c" fn uv_ELOOP() -> Int = "moonbit_uv_ELOOP"
+extern "c" fn uv_ELOOP() -> Int32 = "moonbit_uv_ELOOP"
 
 ///|
-extern "c" fn uv_EMFILE() -> Int = "moonbit_uv_EMFILE"
+extern "c" fn uv_EMFILE() -> Int32 = "moonbit_uv_EMFILE"
 
 ///|
-extern "c" fn uv_EMSGSIZE() -> Int = "moonbit_uv_EMSGSIZE"
+extern "c" fn uv_EMSGSIZE() -> Int32 = "moonbit_uv_EMSGSIZE"
 
 ///|
-extern "c" fn uv_ENAMETOOLONG() -> Int = "moonbit_uv_ENAMETOOLONG"
+extern "c" fn uv_ENAMETOOLONG() -> Int32 = "moonbit_uv_ENAMETOOLONG"
 
 ///|
-extern "c" fn uv_ENETDOWN() -> Int = "moonbit_uv_ENETDOWN"
+extern "c" fn uv_ENETDOWN() -> Int32 = "moonbit_uv_ENETDOWN"
 
 ///|
-extern "c" fn uv_ENETUNREACH() -> Int = "moonbit_uv_ENETUNREACH"
+extern "c" fn uv_ENETUNREACH() -> Int32 = "moonbit_uv_ENETUNREACH"
 
 ///|
-extern "c" fn uv_ENFILE() -> Int = "moonbit_uv_ENFILE"
+extern "c" fn uv_ENFILE() -> Int32 = "moonbit_uv_ENFILE"
 
 ///|
-extern "c" fn uv_ENOBUFS() -> Int = "moonbit_uv_ENOBUFS"
+extern "c" fn uv_ENOBUFS() -> Int32 = "moonbit_uv_ENOBUFS"
 
 ///|
-extern "c" fn uv_ENODEV() -> Int = "moonbit_uv_ENODEV"
+extern "c" fn uv_ENODEV() -> Int32 = "moonbit_uv_ENODEV"
 
 ///|
-extern "c" fn uv_ENOENT() -> Int = "moonbit_uv_ENOENT"
+extern "c" fn uv_ENOENT() -> Int32 = "moonbit_uv_ENOENT"
 
 ///|
-extern "c" fn uv_ENOMEM() -> Int = "moonbit_uv_ENOMEM"
+extern "c" fn uv_ENOMEM() -> Int32 = "moonbit_uv_ENOMEM"
 
 ///|
-extern "c" fn uv_ENONET() -> Int = "moonbit_uv_ENONET"
+extern "c" fn uv_ENONET() -> Int32 = "moonbit_uv_ENONET"
 
 ///|
-extern "c" fn uv_ENOPROTOOPT() -> Int = "moonbit_uv_ENOPROTOOPT"
+extern "c" fn uv_ENOPROTOOPT() -> Int32 = "moonbit_uv_ENOPROTOOPT"
 
 ///|
-extern "c" fn uv_ENOSPC() -> Int = "moonbit_uv_ENOSPC"
+extern "c" fn uv_ENOSPC() -> Int32 = "moonbit_uv_ENOSPC"
 
 ///|
-extern "c" fn uv_ENOSYS() -> Int = "moonbit_uv_ENOSYS"
+extern "c" fn uv_ENOSYS() -> Int32 = "moonbit_uv_ENOSYS"
 
 ///|
-extern "c" fn uv_ENOTCONN() -> Int = "moonbit_uv_ENOTCONN"
+extern "c" fn uv_ENOTCONN() -> Int32 = "moonbit_uv_ENOTCONN"
 
 ///|
-extern "c" fn uv_ENOTDIR() -> Int = "moonbit_uv_ENOTDIR"
+extern "c" fn uv_ENOTDIR() -> Int32 = "moonbit_uv_ENOTDIR"
 
 ///|
-extern "c" fn uv_ENOTEMPTY() -> Int = "moonbit_uv_ENOTEMPTY"
+extern "c" fn uv_ENOTEMPTY() -> Int32 = "moonbit_uv_ENOTEMPTY"
 
 ///|
-extern "c" fn uv_ENOTSOCK() -> Int = "moonbit_uv_ENOTSOCK"
+extern "c" fn uv_ENOTSOCK() -> Int32 = "moonbit_uv_ENOTSOCK"
 
 ///|
-extern "c" fn uv_ENOTSUP() -> Int = "moonbit_uv_ENOTSUP"
+extern "c" fn uv_ENOTSUP() -> Int32 = "moonbit_uv_ENOTSUP"
 
 ///|
-extern "c" fn uv_EOVERFLOW() -> Int = "moonbit_uv_EOVERFLOW"
+extern "c" fn uv_EOVERFLOW() -> Int32 = "moonbit_uv_EOVERFLOW"
 
 ///|
-extern "c" fn uv_EPERM() -> Int = "moonbit_uv_EPERM"
+extern "c" fn uv_EPERM() -> Int32 = "moonbit_uv_EPERM"
 
 ///|
-extern "c" fn uv_EPIPE() -> Int = "moonbit_uv_EPIPE"
+extern "c" fn uv_EPIPE() -> Int32 = "moonbit_uv_EPIPE"
 
 ///|
-extern "c" fn uv_EPROTO() -> Int = "moonbit_uv_EPROTO"
+extern "c" fn uv_EPROTO() -> Int32 = "moonbit_uv_EPROTO"
 
 ///|
-extern "c" fn uv_EPROTONOSUPPORT() -> Int = "moonbit_uv_EPROTONOSUPPORT"
+extern "c" fn uv_EPROTONOSUPPORT() -> Int32 = "moonbit_uv_EPROTONOSUPPORT"
 
 ///|
-extern "c" fn uv_EPROTOTYPE() -> Int = "moonbit_uv_EPROTOTYPE"
+extern "c" fn uv_EPROTOTYPE() -> Int32 = "moonbit_uv_EPROTOTYPE"
 
 ///|
-extern "c" fn uv_ERANGE() -> Int = "moonbit_uv_ERANGE"
+extern "c" fn uv_ERANGE() -> Int32 = "moonbit_uv_ERANGE"
 
 ///|
-extern "c" fn uv_EROFS() -> Int = "moonbit_uv_EROFS"
+extern "c" fn uv_EROFS() -> Int32 = "moonbit_uv_EROFS"
 
 ///|
-extern "c" fn uv_ESHUTDOWN() -> Int = "moonbit_uv_ESHUTDOWN"
+extern "c" fn uv_ESHUTDOWN() -> Int32 = "moonbit_uv_ESHUTDOWN"
 
 ///|
-extern "c" fn uv_ESPIPE() -> Int = "moonbit_uv_ESPIPE"
+extern "c" fn uv_ESPIPE() -> Int32 = "moonbit_uv_ESPIPE"
 
 ///|
-extern "c" fn uv_ESRCH() -> Int = "moonbit_uv_ESRCH"
+extern "c" fn uv_ESRCH() -> Int32 = "moonbit_uv_ESRCH"
 
 ///|
-extern "c" fn uv_ETIMEDOUT() -> Int = "moonbit_uv_ETIMEDOUT"
+extern "c" fn uv_ETIMEDOUT() -> Int32 = "moonbit_uv_ETIMEDOUT"
 
 ///|
-extern "c" fn uv_ETXTBSY() -> Int = "moonbit_uv_ETXTBSY"
+extern "c" fn uv_ETXTBSY() -> Int32 = "moonbit_uv_ETXTBSY"
 
 ///|
-extern "c" fn uv_EXDEV() -> Int = "moonbit_uv_EXDEV"
+extern "c" fn uv_EXDEV() -> Int32 = "moonbit_uv_EXDEV"
 
 ///|
-extern "c" fn uv_UNKNOWN() -> Int = "moonbit_uv_UNKNOWN"
+extern "c" fn uv_UNKNOWN() -> Int32 = "moonbit_uv_UNKNOWN"
 
 ///|
-extern "c" fn uv_EOF() -> Int = "moonbit_uv_EOF"
+extern "c" fn uv_EOF() -> Int32 = "moonbit_uv_EOF"
 
 ///|
-extern "c" fn uv_ENXIO() -> Int = "moonbit_uv_ENXIO"
+extern "c" fn uv_ENXIO() -> Int32 = "moonbit_uv_ENXIO"
 
 ///|
-extern "c" fn uv_EMLINK() -> Int = "moonbit_uv_EMLINK"
+extern "c" fn uv_EMLINK() -> Int32 = "moonbit_uv_EMLINK"
 
 ///|
-extern "c" fn uv_EHOSTDOWN() -> Int = "moonbit_uv_EHOSTDOWN"
+extern "c" fn uv_EHOSTDOWN() -> Int32 = "moonbit_uv_EHOSTDOWN"
 
 ///|
-extern "c" fn uv_EREMOTEIO() -> Int = "moonbit_uv_EREMOTEIO"
+extern "c" fn uv_EREMOTEIO() -> Int32 = "moonbit_uv_EREMOTEIO"
 
 ///|
-extern "c" fn uv_ENOTTY() -> Int = "moonbit_uv_ENOTTY"
+extern "c" fn uv_ENOTTY() -> Int32 = "moonbit_uv_ENOTTY"
 
 ///|
-extern "c" fn uv_EFTYPE() -> Int = "moonbit_uv_EFTYPE"
+extern "c" fn uv_EFTYPE() -> Int32 = "moonbit_uv_EFTYPE"
 
 ///|
-extern "c" fn uv_EILSEQ() -> Int = "moonbit_uv_EILSEQ"
+extern "c" fn uv_EILSEQ() -> Int32 = "moonbit_uv_EILSEQ"
 
 ///|
-extern "c" fn uv_ESOCKTNOSUPPORT() -> Int = "moonbit_uv_ESOCKTNOSUPPORT"
+extern "c" fn uv_ESOCKTNOSUPPORT() -> Int32 = "moonbit_uv_ESOCKTNOSUPPORT"
 
 ///|
-extern "c" fn uv_ENODATA() -> Int = "moonbit_uv_ENODATA"
+extern "c" fn uv_ENODATA() -> Int32 = "moonbit_uv_ENODATA"
 
 ///|
-extern "c" fn uv_EUNATCH() -> Int = "moonbit_uv_EUNATCH"
+extern "c" fn uv_EUNATCH() -> Int32 = "moonbit_uv_EUNATCH"
 
 ///|
-extern "c" fn uv_ENOEXEC() -> Int = "moonbit_uv_ENOEXEC"
+extern "c" fn uv_ENOEXEC() -> Int32 = "moonbit_uv_ENOEXEC"
 
 ///|
-let _E2BIG : Int = uv_E2BIG()
+let _E2BIG : Int32 = uv_E2BIG()
 
 ///|
-let _EACCES : Int = uv_EACCES()
+let _EACCES : Int32 = uv_EACCES()
 
 ///|
-let _EADDRINUSE : Int = uv_EADDRINUSE()
+let _EADDRINUSE : Int32 = uv_EADDRINUSE()
 
 ///|
-let _EADDRNOTAVAIL : Int = uv_EADDRNOTAVAIL()
+let _EADDRNOTAVAIL : Int32 = uv_EADDRNOTAVAIL()
 
 ///|
-let _EAFNOSUPPORT : Int = uv_EAFNOSUPPORT()
+let _EAFNOSUPPORT : Int32 = uv_EAFNOSUPPORT()
 
 ///|
-let _EAGAIN : Int = uv_EAGAIN()
+let _EAGAIN : Int32 = uv_EAGAIN()
 
 ///|
-let _EAI_ADDRFAMILY : Int = uv_EAI_ADDRFAMILY()
+let _EAI_ADDRFAMILY : Int32 = uv_EAI_ADDRFAMILY()
 
 ///|
-let _EAI_AGAIN : Int = uv_EAI_AGAIN()
+let _EAI_AGAIN : Int32 = uv_EAI_AGAIN()
 
 ///|
-let _EAI_BADFLAGS : Int = uv_EAI_BADFLAGS()
+let _EAI_BADFLAGS : Int32 = uv_EAI_BADFLAGS()
 
 ///|
-let _EAI_BADHINTS : Int = uv_EAI_BADHINTS()
+let _EAI_BADHINTS : Int32 = uv_EAI_BADHINTS()
 
 ///|
-let _EAI_CANCELED : Int = uv_EAI_CANCELED()
+let _EAI_CANCELED : Int32 = uv_EAI_CANCELED()
 
 ///|
-let _EAI_FAIL : Int = uv_EAI_FAIL()
+let _EAI_FAIL : Int32 = uv_EAI_FAIL()
 
 ///|
-let _EAI_FAMILY : Int = uv_EAI_FAMILY()
+let _EAI_FAMILY : Int32 = uv_EAI_FAMILY()
 
 ///|
-let _EAI_MEMORY : Int = uv_EAI_MEMORY()
+let _EAI_MEMORY : Int32 = uv_EAI_MEMORY()
 
 ///|
-let _EAI_NODATA : Int = uv_EAI_NODATA()
+let _EAI_NODATA : Int32 = uv_EAI_NODATA()
 
 ///|
-let _EAI_NONAME : Int = uv_EAI_NONAME()
+let _EAI_NONAME : Int32 = uv_EAI_NONAME()
 
 ///|
-let _EAI_OVERFLOW : Int = uv_EAI_OVERFLOW()
+let _EAI_OVERFLOW : Int32 = uv_EAI_OVERFLOW()
 
 ///|
-let _EAI_PROTOCOL : Int = uv_EAI_PROTOCOL()
+let _EAI_PROTOCOL : Int32 = uv_EAI_PROTOCOL()
 
 ///|
-let _EAI_SERVICE : Int = uv_EAI_SERVICE()
+let _EAI_SERVICE : Int32 = uv_EAI_SERVICE()
 
 ///|
-let _EAI_SOCKTYPE : Int = uv_EAI_SOCKTYPE()
+let _EAI_SOCKTYPE : Int32 = uv_EAI_SOCKTYPE()
 
 ///|
-let _EALREADY : Int = uv_EALREADY()
+let _EALREADY : Int32 = uv_EALREADY()
 
 ///|
-let _EBADF : Int = uv_EBADF()
+let _EBADF : Int32 = uv_EBADF()
 
 ///|
-let _EBUSY : Int = uv_EBUSY()
+let _EBUSY : Int32 = uv_EBUSY()
 
 ///|
-let _ECANCELED : Int = uv_ECANCELED()
+let _ECANCELED : Int32 = uv_ECANCELED()
 
 ///|
-let _ECHARSET : Int = uv_ECHARSET()
+let _ECHARSET : Int32 = uv_ECHARSET()
 
 ///|
-let _ECONNABORTED : Int = uv_ECONNABORTED()
+let _ECONNABORTED : Int32 = uv_ECONNABORTED()
 
 ///|
-let _ECONNREFUSED : Int = uv_ECONNREFUSED()
+let _ECONNREFUSED : Int32 = uv_ECONNREFUSED()
 
 ///|
-let _ECONNRESET : Int = uv_ECONNRESET()
+let _ECONNRESET : Int32 = uv_ECONNRESET()
 
 ///|
-let _EDESTADDRREQ : Int = uv_EDESTADDRREQ()
+let _EDESTADDRREQ : Int32 = uv_EDESTADDRREQ()
 
 ///|
-let _EEXIST : Int = uv_EEXIST()
+let _EEXIST : Int32 = uv_EEXIST()
 
 ///|
-let _EFAULT : Int = uv_EFAULT()
+let _EFAULT : Int32 = uv_EFAULT()
 
 ///|
-let _EFBIG : Int = uv_EFBIG()
+let _EFBIG : Int32 = uv_EFBIG()
 
 ///|
-let _EHOSTUNREACH : Int = uv_EHOSTUNREACH()
+let _EHOSTUNREACH : Int32 = uv_EHOSTUNREACH()
 
 ///|
-let _EINTR : Int = uv_EINTR()
+let _EINTR : Int32 = uv_EINTR()
 
 ///|
-let _EINVAL : Int = uv_EINVAL()
+let _EINVAL : Int32 = uv_EINVAL()
 
 ///|
-let _EIO : Int = uv_EIO()
+let _EIO : Int32 = uv_EIO()
 
 ///|
-let _EISCONN : Int = uv_EISCONN()
+let _EISCONN : Int32 = uv_EISCONN()
 
 ///|
-let _EISDIR : Int = uv_EISDIR()
+let _EISDIR : Int32 = uv_EISDIR()
 
 ///|
-let _ELOOP : Int = uv_ELOOP()
+let _ELOOP : Int32 = uv_ELOOP()
 
 ///|
-let _EMFILE : Int = uv_EMFILE()
+let _EMFILE : Int32 = uv_EMFILE()
 
 ///|
-let _EMSGSIZE : Int = uv_EMSGSIZE()
+let _EMSGSIZE : Int32 = uv_EMSGSIZE()
 
 ///|
-let _ENAMETOOLONG : Int = uv_ENAMETOOLONG()
+let _ENAMETOOLONG : Int32 = uv_ENAMETOOLONG()
 
 ///|
-let _ENETDOWN : Int = uv_ENETDOWN()
+let _ENETDOWN : Int32 = uv_ENETDOWN()
 
 ///|
-let _ENETUNREACH : Int = uv_ENETUNREACH()
+let _ENETUNREACH : Int32 = uv_ENETUNREACH()
 
 ///|
-let _ENFILE : Int = uv_ENFILE()
+let _ENFILE : Int32 = uv_ENFILE()
 
 ///|
-let _ENOBUFS : Int = uv_ENOBUFS()
+let _ENOBUFS : Int32 = uv_ENOBUFS()
 
 ///|
-let _ENODEV : Int = uv_ENODEV()
+let _ENODEV : Int32 = uv_ENODEV()
 
 ///|
-let _ENOENT : Int = uv_ENOENT()
+let _ENOENT : Int32 = uv_ENOENT()
 
 ///|
-let _ENOMEM : Int = uv_ENOMEM()
+let _ENOMEM : Int32 = uv_ENOMEM()
 
 ///|
-let _ENONET : Int = uv_ENONET()
+let _ENONET : Int32 = uv_ENONET()
 
 ///|
-let _ENOPROTOOPT : Int = uv_ENOPROTOOPT()
+let _ENOPROTOOPT : Int32 = uv_ENOPROTOOPT()
 
 ///|
-let _ENOSPC : Int = uv_ENOSPC()
+let _ENOSPC : Int32 = uv_ENOSPC()
 
 ///|
-let _ENOSYS : Int = uv_ENOSYS()
+let _ENOSYS : Int32 = uv_ENOSYS()
 
 ///|
-let _ENOTCONN : Int = uv_ENOTCONN()
+let _ENOTCONN : Int32 = uv_ENOTCONN()
 
 ///|
-let _ENOTDIR : Int = uv_ENOTDIR()
+let _ENOTDIR : Int32 = uv_ENOTDIR()
 
 ///|
-let _ENOTEMPTY : Int = uv_ENOTEMPTY()
+let _ENOTEMPTY : Int32 = uv_ENOTEMPTY()
 
 ///|
-let _ENOTSOCK : Int = uv_ENOTSOCK()
+let _ENOTSOCK : Int32 = uv_ENOTSOCK()
 
 ///|
-let _ENOTSUP : Int = uv_ENOTSUP()
+let _ENOTSUP : Int32 = uv_ENOTSUP()
 
 ///|
-let _EOVERFLOW : Int = uv_EOVERFLOW()
+let _EOVERFLOW : Int32 = uv_EOVERFLOW()
 
 ///|
-let _EPERM : Int = uv_EPERM()
+let _EPERM : Int32 = uv_EPERM()
 
 ///|
-let _EPIPE : Int = uv_EPIPE()
+let _EPIPE : Int32 = uv_EPIPE()
 
 ///|
-let _EPROTO : Int = uv_EPROTO()
+let _EPROTO : Int32 = uv_EPROTO()
 
 ///|
-let _EPROTONOSUPPORT : Int = uv_EPROTONOSUPPORT()
+let _EPROTONOSUPPORT : Int32 = uv_EPROTONOSUPPORT()
 
 ///|
-let _EPROTOTYPE : Int = uv_EPROTOTYPE()
+let _EPROTOTYPE : Int32 = uv_EPROTOTYPE()
 
 ///|
-let _ERANGE : Int = uv_ERANGE()
+let _ERANGE : Int32 = uv_ERANGE()
 
 ///|
-let _EROFS : Int = uv_EROFS()
+let _EROFS : Int32 = uv_EROFS()
 
 ///|
-let _ESHUTDOWN : Int = uv_ESHUTDOWN()
+let _ESHUTDOWN : Int32 = uv_ESHUTDOWN()
 
 ///|
-let _ESPIPE : Int = uv_ESPIPE()
+let _ESPIPE : Int32 = uv_ESPIPE()
 
 ///|
-let _ESRCH : Int = uv_ESRCH()
+let _ESRCH : Int32 = uv_ESRCH()
 
 ///|
-let _ETIMEDOUT : Int = uv_ETIMEDOUT()
+let _ETIMEDOUT : Int32 = uv_ETIMEDOUT()
 
 ///|
-let _ETXTBSY : Int = uv_ETXTBSY()
+let _ETXTBSY : Int32 = uv_ETXTBSY()
 
 ///|
-let _EXDEV : Int = uv_EXDEV()
+let _EXDEV : Int32 = uv_EXDEV()
 
 ///|
-let _UNKNOWN : Int = uv_UNKNOWN()
+let _UNKNOWN : Int32 = uv_UNKNOWN()
 
 ///|
-let _EOF : Int = uv_EOF()
+let _EOF : Int32 = uv_EOF()
 
 ///|
-let _ENXIO : Int = uv_ENXIO()
+let _ENXIO : Int32 = uv_ENXIO()
 
 ///|
-let _EMLINK : Int = uv_EMLINK()
+let _EMLINK : Int32 = uv_EMLINK()
 
 ///|
-let _EHOSTDOWN : Int = uv_EHOSTDOWN()
+let _EHOSTDOWN : Int32 = uv_EHOSTDOWN()
 
 ///|
-let _EREMOTEIO : Int = uv_EREMOTEIO()
+let _EREMOTEIO : Int32 = uv_EREMOTEIO()
 
 ///|
-let _ENOTTY : Int = uv_ENOTTY()
+let _ENOTTY : Int32 = uv_ENOTTY()
 
 ///|
-let _EFTYPE : Int = uv_EFTYPE()
+let _EFTYPE : Int32 = uv_EFTYPE()
 
 ///|
-let _EILSEQ : Int = uv_EILSEQ()
+let _EILSEQ : Int32 = uv_EILSEQ()
 
 ///|
-let _ESOCKTNOSUPPORT : Int = uv_ESOCKTNOSUPPORT()
+let _ESOCKTNOSUPPORT : Int32 = uv_ESOCKTNOSUPPORT()
 
 ///|
-let _ENODATA : Int = uv_ENODATA()
+let _ENODATA : Int32 = uv_ENODATA()
 
 ///|
-let _EUNATCH : Int = uv_EUNATCH()
+let _EUNATCH : Int32 = uv_EUNATCH()
 
 ///|
-let _ENOEXEC : Int = uv_ENOEXEC()
+let _ENOEXEC : Int32 = uv_ENOEXEC()

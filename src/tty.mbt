@@ -16,23 +16,23 @@
 type Tty
 
 ///|
-pub impl ToHandle for Tty with to_handle(tty : Tty) -> Handle = "%identity"
+pub impl ToHandle for Tty with fn to_handle(tty : Tty) -> Handle = "%identity"
 
 ///|
-pub impl ToHandle for Tty with of_handle(handle : Handle) -> Tty = "%identity"
+pub impl ToHandle for Tty with fn of_handle(handle : Handle) -> Tty = "%identity"
 
 ///|
-pub impl ToStream for Tty with to_stream(tty : Tty) -> Stream = "%identity"
+pub impl ToStream for Tty with fn to_stream(tty : Tty) -> Stream = "%identity"
 
 ///|
-pub impl ToStream for Tty with of_stream(stream : Stream) -> Tty = "%identity"
+pub impl ToStream for Tty with fn of_stream(stream : Stream) -> Tty = "%identity"
 
 ///|
 extern "c" fn uv_tty_make() -> Tty = "moonbit_uv_tty_make"
 
 ///|
 #owned(uv, tty)
-extern "c" fn uv_tty_init(uv : Loop, tty : Tty, fd : Int) -> Int = "moonbit_uv_tty_init"
+extern "c" fn uv_tty_init(uv : Loop, tty : Tty, fd : Int32) -> Int32 = "moonbit_uv_tty_init"
 
 ///|
 pub fn Tty::new(self : Loop, file : File) -> Tty raise Errno {
@@ -74,7 +74,7 @@ pub fn TtyMode::raw_vt() -> TtyMode {
 
 ///|
 #owned(tty)
-extern "c" fn uv_tty_set_mode(tty : Tty, mode : TtyMode) -> Int = "moonbit_uv_tty_set_mode"
+extern "c" fn uv_tty_set_mode(tty : Tty, mode : TtyMode) -> Int32 = "moonbit_uv_tty_set_mode"
 
 ///|
 pub fn Tty::set_mode(self : Tty, mode : TtyMode) -> Unit raise Errno {
@@ -85,7 +85,7 @@ pub fn Tty::set_mode(self : Tty, mode : TtyMode) -> Unit raise Errno {
 }
 
 ///|
-extern "c" fn uv_tty_reset_mode() -> Int = "moonbit_uv_tty_reset_mode"
+extern "c" fn uv_tty_reset_mode() -> Int32 = "moonbit_uv_tty_reset_mode"
 
 ///|
 pub fn Tty::reset_mode() -> Unit raise Errno {
@@ -99,14 +99,14 @@ pub fn Tty::reset_mode() -> Unit raise Errno {
 #owned(tty, width, height)
 extern "c" fn uv_tty_get_winsize(
   tty : Tty,
-  width : FixedArray[Int],
-  height : FixedArray[Int],
-) -> Int = "moonbit_uv_tty_get_winsize"
+  width : FixedArray[Int32],
+  height : FixedArray[Int32],
+) -> Int32 = "moonbit_uv_tty_get_winsize"
 
 ///|
-pub fn Tty::get_winsize(self : Tty) -> (Int, Int) raise Errno {
-  let width : FixedArray[Int] = [0]
-  let height : FixedArray[Int] = [0]
+pub fn Tty::get_winsize(self : Tty) -> (Int32, Int32) raise Errno {
+  let width : FixedArray[Int32] = [0]
+  let height : FixedArray[Int32] = [0]
   let result = uv_tty_get_winsize(self, width, height)
   if result < 0 {
     raise Errno::of_int(result)
@@ -135,11 +135,11 @@ pub extern "c" fn Tty::set_vterm_state(state : TtyVtermState) = "moonbit_uv_tty_
 
 ///|
 #borrow(state)
-extern "c" fn uv_tty_get_vterm_state(state : Ref[TtyVtermState]) -> Int = "moonbit_uv_tty_get_vterm_state"
+extern "c" fn uv_tty_get_vterm_state(state : Ref[TtyVtermState]) -> Int32 = "moonbit_uv_tty_get_vterm_state"
 
 ///|
 pub fn Tty::get_vterm_state() -> Unit raise Errno {
-  let state : Ref[TtyVtermState] = Ref::new(TtyVtermState::Unsupported)
+  let state : Ref[TtyVtermState] = Ref(TtyVtermState::Unsupported)
   let result = uv_tty_get_vterm_state(state)
   if result < 0 {
     raise Errno::of_int(result)

@@ -2,14 +2,15 @@ import {
   "tonyfettes/c",
   "tonyfettes/c/pointer",
   "tonyfettes/c/sizeof",
-  "moonbitlang/core/buffer",
   "moonbitlang/core/cmp",
-  "moonbitlang/core/json",
+  "moonbitlang/core/env",
   "moonbitlang/core/uint64",
 }
 
 import {
   "tonyfettes/uv/internal/assert",
+  "moonbitlang/core/buffer",
+  "moonbitlang/core/json",
 } for "test"
 
 options(
@@ -100,6 +101,7 @@ options(
     "env.mbt": [ "native", "llvm" ],
     "env_test.mbt": [ "native", "llvm" ],
     "error.mbt": [ "native", "llvm" ],
+    "extends.mbt": [ "native", "llvm" ],
     "fs.mbt": [ "native", "llvm" ],
     "fs_event.mbt": [ "native", "llvm" ],
     "fs_event_test.mbt": [ "native", "llvm" ],

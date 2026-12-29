@@ -17,13 +17,13 @@
 extern "c" fn uv_os_getenv(
   name : Bytes,
   bytes : Bytes,
-  size : FixedArray[Int],
-) -> Int = "moonbit_uv_os_getenv"
+  size : FixedArray[Int32],
+) -> Int32 = "moonbit_uv_os_getenv"
 
 ///|
 pub fn os_getenv(name : Bytes) -> Bytes? raise Errno {
   let mut buffer = Bytes::make(256, 0)
-  let length : FixedArray[Int] = [buffer.length()]
+  let length : FixedArray[Int32] = [buffer.length()]
   let mut status = uv_os_getenv(name, buffer, length)
   if status == _ENOENT {
     return None
@@ -41,7 +41,7 @@ pub fn os_getenv(name : Bytes) -> Bytes? raise Errno {
 
 ///|
 #owned(name, value)
-extern "c" fn uv_os_setenv(name : Bytes, value : Bytes) -> Int = "moonbit_uv_os_setenv"
+extern "c" fn uv_os_setenv(name : Bytes, value : Bytes) -> Int32 = "moonbit_uv_os_setenv"
 
 ///|
 pub fn os_setenv(name : Bytes, value : Bytes) -> Unit raise Errno {
@@ -53,7 +53,7 @@ pub fn os_setenv(name : Bytes, value : Bytes) -> Unit raise Errno {
 
 ///|
 #owned(name)
-extern "c" fn uv_os_unsetenv(name : Bytes) -> Int = "moonbit_uv_os_unsetenv"
+extern "c" fn uv_os_unsetenv(name : Bytes) -> Int32 = "moonbit_uv_os_unsetenv"
 
 ///|
 pub fn os_unsetenv(name : Bytes) -> Unit raise Errno {
@@ -71,7 +71,7 @@ extern "c" fn uv_environ_make() -> Environ = "moonbit_uv_environ_make"
 
 ///|
 #owned(environ)
-extern "c" fn uv_os_environ(environ : Environ) -> Int = "moonbit_uv_os_environ"
+extern "c" fn uv_os_environ(environ : Environ) -> Int32 = "moonbit_uv_os_environ"
 
 ///|
 pub fn os_environ() -> Environ raise Errno {
@@ -85,26 +85,26 @@ pub fn os_environ() -> Environ raise Errno {
 
 ///|
 #borrow(environ)
-extern "c" fn uv_environ_count(environ : Environ) -> Int = "moonbit_uv_environ_count"
+extern "c" fn uv_environ_count(environ : Environ) -> Int32 = "moonbit_uv_environ_count"
 
 ///|
 #borrow(environ)
 extern "c" fn uv_environ_get_name(
   environ : Environ,
-  index : Int,
+  index : Int32,
 ) -> @c.Pointer[Byte] = "moonbit_uv_environ_get_name"
 
 ///|
 #borrow(environ)
 extern "c" fn uv_environ_get_value(
   environ : Environ,
-  index : Int,
+  index : Int32,
 ) -> @c.Pointer[Byte] = "moonbit_uv_environ_get_value"
 
 ///|
 pub fn Environ::iter2(self : Environ) -> Iter2[Bytes, Bytes] {
   fn read_c_string(ptr : @c.Pointer[Byte]) -> Bytes {
-    let buf = @buffer.new()
+    let buf = Buffer()
     for i = 0; ptr[i] != 0; i = i + 1 {
       buf.write_byte(ptr[i])
     }
@@ -113,14 +113,16 @@ pub fn Environ::iter2(self : Environ) -> Iter2[Bytes, Bytes] {
 
   let count = uv_environ_count(self)
   let mut i = 0
-  Iter2::new(fn() {
-    if i < count {
-      let name = read_c_string(uv_environ_get_name(self, i))
-      let value = read_c_string(uv_environ_get_value(self, i))
-      i = i + 1
-      Some((name, value))
-    } else {
-      None
-    }
-  }).iter2()
+  Iter2(
+    Iter(fn() {
+      if i < count {
+        let name = read_c_string(uv_environ_get_name(self, i))
+        let value = read_c_string(uv_environ_get_value(self, i))
+        i = i + 1
+        Some((name, value))
+      } else {
+        None
+      }
+    }),
+  )
 }

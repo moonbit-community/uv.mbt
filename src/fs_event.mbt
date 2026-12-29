@@ -16,17 +16,17 @@
 type FsEvent
 
 ///|
-pub impl ToHandle for FsEvent with to_handle(self) = "%identity"
+pub impl ToHandle for FsEvent with fn to_handle(self) = "%identity"
 
 ///|
-pub impl ToHandle for FsEvent with of_handle(handle : Handle) -> FsEvent = "%identity"
+pub impl ToHandle for FsEvent with fn of_handle(handle : Handle) -> FsEvent = "%identity"
 
 ///|
 extern "c" fn uv_fs_event_make() -> FsEvent = "moonbit_uv_fs_event_make"
 
 ///|
 #owned(uv, fs_event)
-extern "c" fn uv_fs_event_init(uv : Loop, fs_event : FsEvent) -> Int = "moonbit_uv_fs_event_init"
+extern "c" fn uv_fs_event_init(uv : Loop, fs_event : FsEvent) -> Int32 = "moonbit_uv_fs_event_init"
 
 ///|
 pub fn FsEvent::new(self : Loop) -> FsEvent raise Errno {
@@ -54,19 +54,19 @@ const UV_CHANGE = 2
 #owned(fs_event, path)
 extern "c" fn uv_fs_event_start(
   fs_event : FsEvent,
-  cb : (FsEvent, @c.Pointer[Byte], Int, Int) -> Unit,
+  cb : (FsEvent, @c.Pointer[Byte], Int32, Int32) -> Unit,
   path : Bytes,
-  flags : Int,
-) -> Int = "moonbit_uv_fs_event_start"
+  flags : Int32,
+) -> Int32 = "moonbit_uv_fs_event_start"
 
 ///|
-struct FsEventFlags(Int)
+struct FsEventFlags(Int32)
 
 ///|
 const UV_FS_EVENT_RECURSIVE = 4
 
 ///|
-pub fn FsEventFlags::new(recursive? : Bool = false) -> FsEventFlags {
+pub fn FsEventFlags::new(recursive~ : Bool = false) -> FsEventFlags {
   let mut flags = 0
   if recursive {
     flags = flags | UV_FS_EVENT_RECURSIVE
@@ -85,13 +85,13 @@ pub fn FsEvent::start(
   fn uv_cb(
     fs_event : FsEvent,
     filename : @c.Pointer[Byte],
-    events : Int,
-    status : Int,
+    events : Int32,
+    status : Int32,
   ) {
     let filename = if filename.is_null() {
       None
     } else {
-      let buffer = @buffer.new()
+      let buffer = Buffer()
       for i = 0; filename[i] != 0; i = i + 1 {
         buffer.write_byte(filename[i])
       }
@@ -119,7 +119,7 @@ pub fn FsEvent::start(
 
 ///|
 #owned(fs_event)
-extern "c" fn uv_fs_event_stop(fs_event : FsEvent) -> Int = "moonbit_uv_fs_event_stop"
+extern "c" fn uv_fs_event_stop(fs_event : FsEvent) -> Int32 = "moonbit_uv_fs_event_stop"
 
 ///|
 pub fn FsEvent::stop(self : FsEvent) -> Unit raise Errno {
@@ -134,13 +134,13 @@ pub fn FsEvent::stop(self : FsEvent) -> Unit raise Errno {
 extern "c" fn uv_fs_event_getpath(
   fs_event : FsEvent,
   buffer : Bytes,
-  length : FixedArray[Int],
-) -> Int = "moonbit_uv_fs_event_getpath"
+  length : FixedArray[Int32],
+) -> Int32 = "moonbit_uv_fs_event_getpath"
 
 ///|
 pub fn FsEvent::get_path(self : FsEvent) -> Bytes raise Errno {
   let mut buffer = Bytes::make(64, 0)
-  let length : FixedArray[Int] = [buffer.length()]
+  let length : FixedArray[Int32] = [buffer.length()]
   let mut status = uv_fs_event_getpath(self, buffer, length)
   if status == _ENOBUFS {
     buffer = Bytes::make(length[0], 0)

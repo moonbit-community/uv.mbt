@@ -14,9 +14,9 @@
 
 ///|
 test "async handle basic functionality" {
-  let uv = Loop::new()
+  let uv = @uv.Loop::new()
   let mut callback_called = false
-  let async_ = Async::new(uv, fn(_) { callback_called = true })
+  let async_ = @uv.Async::new(uv, fn(_) { callback_called = true })
   async_.send()
   uv.run(Once)
   assert_true(callback_called)

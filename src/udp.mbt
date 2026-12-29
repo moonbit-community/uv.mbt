@@ -16,17 +16,17 @@
 type Udp
 
 ///|
-pub impl ToHandle for Udp with to_handle(self : Udp) -> Handle = "%identity"
+pub impl ToHandle for Udp with fn to_handle(self : Udp) -> Handle = "%identity"
 
 ///|
-pub impl ToHandle for Udp with of_handle(self : Handle) -> Udp = "%identity"
+pub impl ToHandle for Udp with fn of_handle(self : Handle) -> Udp = "%identity"
 
 ///|
 extern "c" fn uv_udp_make() -> Udp = "moonbit_uv_udp_make"
 
 ///|
 #owned(uv, udp)
-extern "c" fn uv_udp_init(uv : Loop, udp : Udp) -> Int = "moonbit_uv_udp_init"
+extern "c" fn uv_udp_init(uv : Loop, udp : Udp) -> Int32 = "moonbit_uv_udp_init"
 
 ///|
 pub fn Udp::new(uv : Loop) -> Udp raise Errno {
@@ -40,7 +40,7 @@ pub fn Udp::new(uv : Loop) -> Udp raise Errno {
 
 ///|
 #owned(handle, addr)
-extern "c" fn uv_udp_connect(handle : Udp, addr : Sockaddr) -> Int = "moonbit_uv_udp_connect"
+extern "c" fn uv_udp_connect(handle : Udp, addr : Sockaddr) -> Int32 = "moonbit_uv_udp_connect"
 
 ///|
 pub fn[Sockaddr : ToSockaddr] Udp::connect(
@@ -55,7 +55,11 @@ pub fn[Sockaddr : ToSockaddr] Udp::connect(
 
 ///|
 #owned(handle, addr)
-extern "c" fn uv_udp_bind(handle : Udp, addr : Sockaddr, flags : UInt) -> Int = "moonbit_uv_udp_bind"
+extern "c" fn uv_udp_bind(
+  handle : Udp,
+  addr : Sockaddr,
+  flags : UInt32,
+) -> Int32 = "moonbit_uv_udp_bind"
 
 ///|
 pub fn[Sockaddr : ToSockaddr] Udp::bind(
@@ -73,7 +77,7 @@ pub fn[Sockaddr : ToSockaddr] Udp::bind(
 type UdpSend
 
 ///|
-pub impl ToReq for UdpSend with to_req(self : UdpSend) -> Req = "%identity"
+pub impl ToReq for UdpSend with fn to_req(self : UdpSend) -> Req = "%identity"
 
 ///|
 extern "c" fn uv_udp_send_make() -> UdpSend = "moonbit_uv_udp_send_make"
@@ -84,11 +88,11 @@ extern "c" fn uv_udp_send(
   send : UdpSend,
   udp : Udp,
   bufs_base : FixedArray[Bytes],
-  bufs_offset : FixedArray[Int],
-  bufs_length : FixedArray[Int],
+  bufs_offset : FixedArray[Int32],
+  bufs_length : FixedArray[Int32],
   addr : Sockaddr?,
-  cb : (UdpSend, Int) -> Unit,
-) -> Int = "moonbit_uv_udp_send"
+  cb : (UdpSend, Int32) -> Unit,
+) -> Int32 = "moonbit_uv_udp_send"
 
 ///|
 pub fn[Sockaddr : ToSockaddr] Udp::send(
@@ -98,7 +102,7 @@ pub fn[Sockaddr : ToSockaddr] Udp::send(
   error_cb : (Errno) -> Unit,
   addr? : Sockaddr,
 ) -> UdpSend raise Errno {
-  fn cb(_ : UdpSend, status : Int) {
+  fn cb(_ : UdpSend, status : Int32) {
     if status < 0 {
       error_cb(Errno::of_int(status))
     } else {
@@ -135,22 +139,22 @@ pub fn[Sockaddr : ToSockaddr] Udp::send(
 #owned(udp)
 extern "c" fn uv_udp_recv_start(
   udp : Udp,
-  alloc_cb : (Handle, UInt64, @c.Pointer[Int], @c.Pointer[Int]) -> Bytes,
-  recv_cb : (Udp, Int64, Bytes?, Int, Int, Sockaddr, UInt) -> Unit,
-) -> Int = "moonbit_uv_udp_recv_start"
+  alloc_cb : (Handle, UInt64, @c.Pointer[Int32], @c.Pointer[Int32]) -> Bytes,
+  recv_cb : (Udp, Int64, Bytes?, Int32, Int32, Sockaddr, UInt32) -> Unit,
+) -> Int32 = "moonbit_uv_udp_recv_start"
 
 ///|
 pub fn Udp::recv_start(
   self : Udp,
-  alloc_cb : (Handle, Int) -> BytesView,
-  read_cb : (Udp, Int, BytesView, Sockaddr, UdpFlags) -> Unit,
+  alloc_cb : (Handle, Int32) -> BytesView,
+  read_cb : (Udp, Int32, BytesView, Sockaddr, UdpFlags) -> Unit,
   error_cb : (Udp, Errno) -> Unit,
 ) -> Unit raise Errno {
   fn uv_alloc_cb(
     handle : Handle,
     suggested_size : UInt64,
-    buf_offset : @c.Pointer[Int],
-    buf_length : @c.Pointer[Int],
+    buf_offset : @c.Pointer[Int32],
+    buf_length : @c.Pointer[Int32],
   ) -> Bytes {
     let bytes = alloc_cb(handle, suggested_size.to_int())
     buf_offset[0] = bytes.start_offset()
@@ -162,10 +166,10 @@ pub fn Udp::recv_start(
     udp : Udp,
     count : Int64,
     buf_data : Bytes?,
-    buf_offset : Int,
-    buf_length : Int,
+    buf_offset : Int32,
+    buf_length : Int32,
     sockaddr : Sockaddr,
-    flags : UInt,
+    flags : UInt32,
   ) -> Unit {
     if count < 0 {
       error_cb(udp, Errno::of_int(count.to_int()))
@@ -188,7 +192,7 @@ pub fn Udp::recv_start(
 
 ///|
 #owned(udp)
-extern "c" fn uv_udp_recv_stop(udp : Udp) -> Int = "moonbit_uv_udp_recv_stop"
+extern "c" fn uv_udp_recv_stop(udp : Udp) -> Int32 = "moonbit_uv_udp_recv_stop"
 
 ///|
 pub fn Udp::recv_stop(self : Udp) -> Unit raise Errno {
@@ -199,18 +203,18 @@ pub fn Udp::recv_stop(self : Udp) -> Unit raise Errno {
 }
 
 ///|
-struct UdpFlags(UInt)
+struct UdpFlags(UInt32)
 
 ///|
 pub fn UdpFlags::new(
-  ipv6_only? : Bool = false,
-  partial? : Bool = false,
-  reuse_addr? : Bool = false,
-  mmsg_chunk? : Bool = false,
-  mmsg_free? : Bool = false,
-  linux_recv_err? : Bool = false,
-  reuse_port? : Bool = false,
-  recvmmsg? : Bool = false,
+  ipv6_only~ : Bool = false,
+  partial~ : Bool = false,
+  reuse_addr~ : Bool = false,
+  mmsg_chunk~ : Bool = false,
+  mmsg_free~ : Bool = false,
+  linux_recv_err~ : Bool = false,
+  reuse_port~ : Bool = false,
+  recvmmsg~ : Bool = false,
 ) -> UdpFlags {
   let mut flags = 0U
   if ipv6_only {
@@ -241,28 +245,28 @@ pub fn UdpFlags::new(
 }
 
 ///|
-const UV_UDP_IPV6ONLY : UInt = 1
+const UV_UDP_IPV6ONLY : UInt32 = 1
 
 ///|
-const UV_UDP_PARTIAL : UInt = 2
+const UV_UDP_PARTIAL : UInt32 = 2
 
 ///|
-const UV_UDP_REUSEADDR : UInt = 4
+const UV_UDP_REUSEADDR : UInt32 = 4
 
 ///|
-const UV_UDP_MMSG_CHUNK : UInt = 8
+const UV_UDP_MMSG_CHUNK : UInt32 = 8
 
 ///|
-const UV_UDP_MMSG_FREE : UInt = 16
+const UV_UDP_MMSG_FREE : UInt32 = 16
 
 ///|
-const UV_UDP_LINUX_RECVERR : UInt = 32
+const UV_UDP_LINUX_RECVERR : UInt32 = 32
 
 ///|
-const UV_UDP_REUSEPORT : UInt = 64
+const UV_UDP_REUSEPORT : UInt32 = 64
 
 ///|
-const UV_UDP_RECVMMSG : UInt = 256
+const UV_UDP_RECVMMSG : UInt32 = 256
 
 ///|
 pub(all) enum Membership {
@@ -271,7 +275,7 @@ pub(all) enum Membership {
 }
 
 ///|
-pub fn Membership::to_int(self : Membership) -> Int {
+pub fn Membership::to_int(self : Membership) -> Int32 {
   match self {
     LeaveGroup => 0
     JoinGroup => 1
@@ -280,7 +284,7 @@ pub fn Membership::to_int(self : Membership) -> Int {
 
 ///|
 #owned(uv, udp)
-extern "c" fn uv_udp_init_ex(uv : Loop, udp : Udp, flags : UInt) -> Int = "moonbit_uv_udp_init_ex"
+extern "c" fn uv_udp_init_ex(uv : Loop, udp : Udp, flags : UInt32) -> Int32 = "moonbit_uv_udp_init_ex"
 
 ///|
 /// Extended UDP initialization with flags
@@ -300,7 +304,7 @@ pub fn Udp::new_ex(
 
 ///|
 #owned(udp, os_sock)
-extern "c" fn uv_udp_open(udp : Udp, os_sock : OsSock) -> Int = "moonbit_uv_udp_open"
+extern "c" fn uv_udp_open(udp : Udp, os_sock : OsSock) -> Int32 = "moonbit_uv_udp_open"
 
 ///|
 /// Open UDP handle from existing socket
@@ -313,7 +317,7 @@ pub fn Udp::open(self : Udp, os_sock : OsSock) -> Unit raise Errno {
 
 ///|
 #owned(udp, addr)
-extern "c" fn uv_udp_getpeername(udp : Udp, addr : Sockaddr) -> Int = "moonbit_uv_udp_getpeername"
+extern "c" fn uv_udp_getpeername(udp : Udp, addr : Sockaddr) -> Int32 = "moonbit_uv_udp_getpeername"
 
 ///|
 /// Get the address of the peer connected to the UDP handle
@@ -328,7 +332,7 @@ pub fn Udp::getpeername(self : Udp) -> Sockaddr raise Errno {
 
 ///|
 #owned(udp, addr)
-extern "c" fn uv_udp_getsockname(udp : Udp, addr : Sockaddr) -> Int = "moonbit_uv_udp_getsockname"
+extern "c" fn uv_udp_getsockname(udp : Udp, addr : Sockaddr) -> Int32 = "moonbit_uv_udp_getsockname"
 
 ///|
 /// Get the current address to which the UDP handle is bound
@@ -347,8 +351,8 @@ extern "c" fn uv_udp_set_membership(
   udp : Udp,
   multicast_addr : Bytes,
   interface_addr : Bytes,
-  membership : Int,
-) -> Int = "moonbit_uv_udp_set_membership"
+  membership : Int32,
+) -> Int32 = "moonbit_uv_udp_set_membership"
 
 ///|
 /// Set UDP multicast group membership
@@ -376,8 +380,8 @@ extern "c" fn uv_udp_set_source_membership(
   multicast_addr : Bytes,
   interface_addr : Bytes,
   source_addr : Bytes,
-  membership : Int,
-) -> Int = "moonbit_uv_udp_set_source_membership"
+  membership : Int32,
+) -> Int32 = "moonbit_uv_udp_set_source_membership"
 
 ///|
 /// Set UDP source-specific multicast group membership
@@ -402,7 +406,7 @@ pub fn Udp::set_source_membership(
 
 ///|
 #owned(udp)
-extern "c" fn uv_udp_set_multicast_loop(udp : Udp, on : Bool) -> Int = "moonbit_uv_udp_set_multicast_loop"
+extern "c" fn uv_udp_set_multicast_loop(udp : Udp, on : Bool) -> Int32 = "moonbit_uv_udp_set_multicast_loop"
 
 ///|
 /// Enable or disable multicast loopback
@@ -415,11 +419,11 @@ pub fn Udp::set_multicast_loop(self : Udp, on : Bool) -> Unit raise Errno {
 
 ///|
 #owned(udp)
-extern "c" fn uv_udp_set_multicast_ttl(udp : Udp, ttl : Int) -> Int = "moonbit_uv_udp_set_multicast_ttl"
+extern "c" fn uv_udp_set_multicast_ttl(udp : Udp, ttl : Int32) -> Int32 = "moonbit_uv_udp_set_multicast_ttl"
 
 ///|
 /// Set the multicast Time To Live (TTL)
-pub fn Udp::set_multicast_ttl(self : Udp, ttl : Int) -> Unit raise Errno {
+pub fn Udp::set_multicast_ttl(self : Udp, ttl : Int32) -> Unit raise Errno {
   let result = uv_udp_set_multicast_ttl(self, ttl)
   if result < 0 {
     raise Errno::of_int(result)
@@ -431,7 +435,7 @@ pub fn Udp::set_multicast_ttl(self : Udp, ttl : Int) -> Unit raise Errno {
 extern "c" fn uv_udp_set_multicast_interface(
   udp : Udp,
   interface_addr : Bytes,
-) -> Int = "moonbit_uv_udp_set_multicast_interface"
+) -> Int32 = "moonbit_uv_udp_set_multicast_interface"
 
 ///|
 /// Set the multicast interface to use
@@ -447,7 +451,7 @@ pub fn Udp::set_multicast_interface(
 
 ///|
 #owned(udp)
-extern "c" fn uv_udp_set_broadcast(udp : Udp, on : Bool) -> Int = "moonbit_uv_udp_set_broadcast"
+extern "c" fn uv_udp_set_broadcast(udp : Udp, on : Bool) -> Int32 = "moonbit_uv_udp_set_broadcast"
 
 ///|
 /// Enable or disable broadcast mode
@@ -460,11 +464,11 @@ pub fn Udp::set_broadcast(self : Udp, on : Bool) -> Unit raise Errno {
 
 ///|
 #owned(udp)
-extern "c" fn uv_udp_set_ttl(udp : Udp, ttl : Int) -> Int = "moonbit_uv_udp_set_ttl"
+extern "c" fn uv_udp_set_ttl(udp : Udp, ttl : Int32) -> Int32 = "moonbit_uv_udp_set_ttl"
 
 ///|
 /// Set the Time To Live (TTL) for UDP packets
-pub fn Udp::set_ttl(self : Udp, ttl : Int) -> Unit raise Errno {
+pub fn Udp::set_ttl(self : Udp, ttl : Int32) -> Unit raise Errno {
   let result = uv_udp_set_ttl(self, ttl)
   if result < 0 {
     raise Errno::of_int(result)
@@ -476,10 +480,10 @@ pub fn Udp::set_ttl(self : Udp, ttl : Int) -> Unit raise Errno {
 extern "c" fn uv_udp_try_send(
   udp : Udp,
   bufs_base : FixedArray[Bytes],
-  bufs_offset : FixedArray[Int],
-  bufs_length : FixedArray[Int],
+  bufs_offset : FixedArray[Int32],
+  bufs_length : FixedArray[Int32],
   addr : Sockaddr?,
-) -> Int = "moonbit_uv_udp_try_send"
+) -> Int32 = "moonbit_uv_udp_try_send"
 
 ///|
 /// Try to send data synchronously (non-blocking)
@@ -488,7 +492,7 @@ pub fn[Sockaddr : ToSockaddr] Udp::try_send(
   self : Udp,
   data : Array[BytesView],
   addr? : Sockaddr,
-) -> Int raise Errno {
+) -> Int32 raise Errno {
   let bufs_size = data.length()
   let bufs_base : FixedArray[Bytes] = FixedArray::make(bufs_size, [])
   let bufs_offset = FixedArray::make(bufs_size, 0)
@@ -516,18 +520,18 @@ pub fn[Sockaddr : ToSockaddr] Udp::try_send(
 extern "c" fn uv_udp_try_send2(
   udp : Udp,
   bufs_base : FixedArray[FixedArray[Bytes]],
-  bufs_offset : FixedArray[FixedArray[Int]],
-  bufs_length : FixedArray[FixedArray[Int]],
+  bufs_offset : FixedArray[FixedArray[Int32]],
+  bufs_length : FixedArray[FixedArray[Int32]],
   addrs : FixedArray[Sockaddr?],
-  flags : UInt,
-) -> Int = "moonbit_uv_udp_try_send2"
+  flags : UInt32,
+) -> Int32 = "moonbit_uv_udp_try_send2"
 
 ///|
 pub fn[T : ToSockaddr] Udp::try_send2(
   self : Udp,
   data : Array[(Array[BytesView], T?)],
   flags : UdpFlags,
-) -> Int raise Errno {
+) -> Int32 raise Errno {
   let bufs_base : FixedArray[FixedArray[Bytes]] = FixedArray::makei(
     data.length(),
     i => FixedArray::make(data[i].0.length(), b""),
@@ -563,7 +567,7 @@ pub fn[T : ToSockaddr] Udp::try_send2(
 
 ///|
 #owned(udp)
-extern "c" fn uv_udp_using_recvmmsg(udp : Udp) -> Int = "moonbit_uv_udp_using_recvmmsg"
+extern "c" fn uv_udp_using_recvmmsg(udp : Udp) -> Int32 = "moonbit_uv_udp_using_recvmmsg"
 
 ///|
 /// Check if the UDP handle is using recvmmsg for receiving data

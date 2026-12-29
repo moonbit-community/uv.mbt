@@ -20,18 +20,16 @@ test "Pipe::connect" {
     b"/tmp/uv-mbt-test-pipe-connect.sock"
   }
   let uv = @uv.Loop::new()
-  let server = @uv.Pipe::new(uv, ipc=false) catch {
-    error => {
-      uv.close()
-      raise error
-    }
+  let server = {
+    errdefer uv.close()
+    @uv.Pipe::new(uv, ipc=false)
   }
-  server.bind(path, @uv.PipeBindFlags::new(truncate=true)) catch {
-    error => {
+  {
+    errdefer {
       server.close(() => ())
       uv.close()
-      raise error
     }
+    server.bind(path, @uv.PipeBindFlags::new(truncate=true))
   }
   let errors : Array[Error] = []
   server.listen(
@@ -39,11 +37,9 @@ test "Pipe::connect" {
     server => {
       try {
         let client = @uv.Pipe::new(server.loop_(), ipc=false)
-        @uv.accept(server, client) catch {
-          error => {
-            client.close(() => ())
-            raise error
-          }
+        {
+          errdefer client.close(() => ())
+          @uv.accept(server, client)
         }
         client.read_start(
           (_, _) => Bytes::make(1024, 0),
@@ -69,12 +65,12 @@ test "Pipe::connect" {
     },
     (_, error) => errors.push(error),
   )
-  let client = @uv.Pipe::new(uv, ipc=false) catch {
-    error => {
+  let client = {
+    errdefer {
       server.close(() => ())
       uv.close()
-      raise error
     }
+    @uv.Pipe::new(uv, ipc=false)
   }
   client.connect(
     path,
@@ -87,7 +83,7 @@ test "Pipe::connect" {
               (_, _) => Bytes::make(1024, 0),
               (_, nread, bytes) => {
                 let received = bytes[:nread]
-                json_inspect(received.to_bytes(), content="Hello, world!") catch {
+                json_inspect(received.to_owned(), content="Hello, world!") catch {
                   error => errors.push(error)
                 }
                 client.read_stop() catch {
@@ -126,18 +122,16 @@ test "Pipe::chmod" {
   let uv = @uv.Loop::new()
   defer (uv.close() catch { _ => () })
   defer (uv.fs_unlink_sync(path) catch { _ => () })
-  let server = @uv.Pipe::new(uv, ipc=false) catch {
-    error => {
-      uv.close()
-      raise error
-    }
+  let server = {
+    errdefer uv.close()
+    @uv.Pipe::new(uv, ipc=false)
   }
-  server.bind(path, @uv.PipeBindFlags::new(truncate=true)) catch {
-    error => {
+  {
+    errdefer {
       server.close(() => ())
       uv.close()
-      raise error
     }
+    server.bind(path, @uv.PipeBindFlags::new(truncate=true))
   }
   let stat = uv.fs_stat_sync(path)
   json_inspect(stat.mode().to_string(radix=8), content="140755")

@@ -18,7 +18,7 @@ test "socketpair" {
   let errors = []
   let socks = @uv.socketpair(
     @uv.SockType::stream(),
-    (PipeFlags::new(), PipeFlags::new()),
+    (@uv.PipeFlags::new(), @uv.PipeFlags::new()),
   )
   let reader = @uv.Tcp::new(uv)
   reader.open(socks.0)
@@ -80,7 +80,6 @@ test "In6Addr" {
   )
   json_inspect(in6_addr.ntop(), content="2001:db8:85a3::8a2e:370:7334")
   json_inspect(in6_addr.to_bytes().to_array(), content=[
-    0x20, 0x01, 0x0d, 0xb8, 0x85, 0xa3, 0x00, 0x00, 0x00, 0x00, 0x8a, 0x2e, 0x03,
-    0x70, 0x73, 0x34,
+    32, 1, 13, 184, 133, 163, 0, 0, 0, 0, 138, 46, 3, 112, 115, 52,
   ])
 }

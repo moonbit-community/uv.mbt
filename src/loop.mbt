@@ -20,7 +20,7 @@ extern "c" fn uv_loop_make() -> Loop = "moonbit_uv_loop_make"
 
 ///|
 #owned(uv)
-extern "c" fn uv_loop_init(uv : Loop) -> Int = "moonbit_uv_loop_init"
+extern "c" fn uv_loop_init(uv : Loop) -> Int32 = "moonbit_uv_loop_init"
 
 ///|
 /// Creates a new event loop instance.
@@ -54,11 +54,14 @@ pub(all) enum LoopOption {
 
 ///|
 #owned(uv)
-extern "c" fn uv_loop_configure_block_signal(uv : Loop, signum : Signum) -> Int = "moonbit_uv_loop_configure_block_signal"
+extern "c" fn uv_loop_configure_block_signal(
+  uv : Loop,
+  signum : Signum,
+) -> Int32 = "moonbit_uv_loop_configure_block_signal"
 
 ///|
 #owned(uv)
-extern "c" fn uv_loop_configure(uv : Loop, option : Int) -> Int = "moonbit_uv_loop_configure"
+extern "c" fn uv_loop_configure(uv : Loop, option : Int32) -> Int32 = "moonbit_uv_loop_configure"
 
 ///|
 pub fn Loop::configure(self : Loop, option : LoopOption) -> Unit raise Errno {
@@ -75,7 +78,7 @@ pub fn Loop::configure(self : Loop, option : LoopOption) -> Unit raise Errno {
 
 ///|
 #owned(uv)
-extern "c" fn uv_loop_close(uv : Loop) -> Int = "moonbit_uv_loop_close"
+extern "c" fn uv_loop_close(uv : Loop) -> Int32 = "moonbit_uv_loop_close"
 
 ///|
 /// Closes the event loop and releases its associated resources.
@@ -109,7 +112,7 @@ pub(all) enum RunMode {
 
 ///|
 #owned(uv)
-extern "c" fn uv_run(uv : Loop, mode : RunMode) -> Int = "moonbit_uv_run"
+extern "c" fn uv_run(uv : Loop, mode : RunMode) -> Int32 = "moonbit_uv_run"
 
 ///|
 /// Runs the event loop with the specified mode.
@@ -157,7 +160,7 @@ pub fn Loop::walk(self : Loop, walk_cb : (Handle) -> Unit) -> Unit {
 
 ///|
 #owned(uv)
-extern "c" fn uv_loop_alive(uv : Loop) -> Int = "moonbit_uv_loop_alive"
+extern "c" fn uv_loop_alive(uv : Loop) -> Int32 = "moonbit_uv_loop_alive"
 
 ///|
 pub fn Loop::alive(uv : Loop) -> Bool {
@@ -166,7 +169,7 @@ pub fn Loop::alive(uv : Loop) -> Bool {
 
 ///|
 #owned(uv)
-extern "c" fn uv_loop_fork(uv : Loop) -> Int = "moonbit_uv_loop_fork"
+extern "c" fn uv_loop_fork(uv : Loop) -> Int32 = "moonbit_uv_loop_fork"
 
 ///|
 pub fn Loop::fork(uv : Loop) -> Unit raise Errno {
@@ -178,10 +181,10 @@ pub fn Loop::fork(uv : Loop) -> Unit raise Errno {
 
 ///|
 #owned(uv)
-extern "c" fn uv_backend_fd(uv : Loop) -> Int = "moonbit_uv_backend_fd"
+extern "c" fn uv_backend_fd(uv : Loop) -> Int32 = "moonbit_uv_backend_fd"
 
 ///|
-pub fn Loop::backend_fd(uv : Loop) -> Int raise Errno {
+pub fn Loop::backend_fd(uv : Loop) -> Int32 raise Errno {
   let status = uv_backend_fd(uv)
   if status < 0 {
     raise Errno::of_int(status)
@@ -191,10 +194,10 @@ pub fn Loop::backend_fd(uv : Loop) -> Int raise Errno {
 
 ///|
 #owned(uv)
-extern "c" fn uv_backend_timeout(uv : Loop) -> Int = "moonbit_uv_backend_timeout"
+extern "c" fn uv_backend_timeout(uv : Loop) -> Int32 = "moonbit_uv_backend_timeout"
 
 ///|
-pub fn Loop::backend_timeout(uv : Loop) -> Int raise Errno {
+pub fn Loop::backend_timeout(uv : Loop) -> Int32 raise Errno {
   let status = uv_backend_timeout(uv)
   if status < 0 {
     raise Errno::of_int(status)

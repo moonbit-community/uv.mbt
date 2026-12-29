@@ -16,17 +16,17 @@
 type FsPoll
 
 ///|
-pub impl ToHandle for FsPoll with to_handle(self) = "%identity"
+pub impl ToHandle for FsPoll with fn to_handle(self) = "%identity"
 
 ///|
-pub impl ToHandle for FsPoll with of_handle(handle : Handle) -> FsPoll = "%identity"
+pub impl ToHandle for FsPoll with fn of_handle(handle : Handle) -> FsPoll = "%identity"
 
 ///|
 extern "c" fn uv_fs_poll_make() -> FsPoll = "moonbit_uv_fs_poll_make"
 
 ///|
 #owned(uv, fs_poll)
-extern "c" fn uv_fs_poll_init(uv : Loop, fs_poll : FsPoll) -> Int = "moonbit_uv_fs_poll_init"
+extern "c" fn uv_fs_poll_init(uv : Loop, fs_poll : FsPoll) -> Int32 = "moonbit_uv_fs_poll_init"
 
 ///|
 pub fn FsPoll::new(self : Loop) -> FsPoll raise Errno {
@@ -42,20 +42,20 @@ pub fn FsPoll::new(self : Loop) -> FsPoll raise Errno {
 #owned(fs_poll, path)
 extern "c" fn uv_fs_poll_start(
   fs_poll : FsPoll,
-  cb : (FsPoll, Int, Stat, Stat) -> Unit,
+  cb : (FsPoll, Int32, Stat, Stat) -> Unit,
   path : Bytes,
-  interval : UInt,
-) -> Int = "moonbit_uv_fs_poll_start"
+  interval : UInt32,
+) -> Int32 = "moonbit_uv_fs_poll_start"
 
 ///|
 pub fn FsPoll::start(
   self : FsPoll,
   path : Bytes,
-  interval : UInt,
+  interval : UInt32,
   poll_cb : (FsPoll, Stat, Stat) -> Unit,
   error_cb : (FsPoll, Errno) -> Unit,
 ) -> Unit raise Errno {
-  fn uv_cb(fs_poll : FsPoll, status : Int, prev : Stat, curr : Stat) {
+  fn uv_cb(fs_poll : FsPoll, status : Int32, prev : Stat, curr : Stat) {
     if status < 0 {
       error_cb(fs_poll, Errno::of_int(status))
     } else {
@@ -71,7 +71,7 @@ pub fn FsPoll::start(
 
 ///|
 #owned(fs_poll)
-extern "c" fn uv_fs_poll_stop(fs_poll : FsPoll) -> Int = "moonbit_uv_fs_poll_stop"
+extern "c" fn uv_fs_poll_stop(fs_poll : FsPoll) -> Int32 = "moonbit_uv_fs_poll_stop"
 
 ///|
 pub fn FsPoll::stop(self : FsPoll) -> Unit raise Errno {
@@ -86,13 +86,13 @@ pub fn FsPoll::stop(self : FsPoll) -> Unit raise Errno {
 extern "c" fn uv_fs_poll_getpath(
   fs_poll : FsPoll,
   buffer : Bytes,
-  length : FixedArray[Int],
-) -> Int = "moonbit_uv_fs_poll_getpath"
+  length : FixedArray[Int32],
+) -> Int32 = "moonbit_uv_fs_poll_getpath"
 
 ///|
 pub fn FsPoll::get_path(self : FsPoll) -> Bytes raise Errno {
   let mut buffer = Bytes::make(64, 0)
-  let length : FixedArray[Int] = [buffer.length()]
+  let length : FixedArray[Int32] = [buffer.length()]
   let mut status = uv_fs_poll_getpath(self, buffer, length)
   if status == _ENOBUFS {
     buffer = Bytes::make(length[0], 0)

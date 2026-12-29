@@ -20,10 +20,10 @@ extern "c" fn uv_sem_make() -> Sem = "moonbit_uv_sem_make"
 
 ///|
 #owned(sem)
-extern "c" fn uv_sem_init(sem : Sem, value : UInt) -> Int = "moonbit_uv_sem_init"
+extern "c" fn uv_sem_init(sem : Sem, value : UInt32) -> Int32 = "moonbit_uv_sem_init"
 
 ///|
-pub fn Sem::new(value : UInt) -> Sem raise Errno {
+pub fn Sem::new(value : UInt32) -> Sem raise Errno {
   let sem = uv_sem_make()
   let status = uv_sem_init(sem, value)
   if status != 0 {
@@ -46,7 +46,7 @@ extern "c" fn uv_sem_wait(sem : Sem) = "moonbit_uv_sem_wait"
 
 ///|
 #owned(sem)
-extern "c" fn uv_sem_trywait(sem : Sem) -> Int = "moonbit_uv_sem_trywait"
+extern "c" fn uv_sem_trywait(sem : Sem) -> Int32 = "moonbit_uv_sem_trywait"
 
 ///|
 pub fn Sem::post(self : Sem) -> Unit {
@@ -67,7 +67,7 @@ pub fn Sem::trywait(self : Sem) -> Unit raise Errno {
 }
 
 ///|
-pub impl Share for Sem with share(self : Sem) -> Sem {
+pub impl Share for Sem with fn share(self : Sem) -> Sem {
   let other = uv_sem_make()
   uv_sem_copy(self, other)
   return other

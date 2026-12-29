@@ -16,16 +16,16 @@
 type Tcp
 
 ///|
-pub impl ToHandle for Tcp with to_handle(self : Tcp) -> Handle = "%identity"
+pub impl ToHandle for Tcp with fn to_handle(self : Tcp) -> Handle = "%identity"
 
 ///|
-pub impl ToHandle for Tcp with of_handle(self : Handle) -> Tcp = "%identity"
+pub impl ToHandle for Tcp with fn of_handle(self : Handle) -> Tcp = "%identity"
 
 ///|
-pub impl ToStream for Tcp with to_stream(self : Tcp) -> Stream = "%identity"
+pub impl ToStream for Tcp with fn to_stream(self : Tcp) -> Stream = "%identity"
 
 ///|
-pub impl ToStream for Tcp with of_stream(self : Stream) -> Tcp = "%identity"
+pub impl ToStream for Tcp with fn of_stream(self : Stream) -> Tcp = "%identity"
 
 ///|
 pub fn[Stream : ToStream] Tcp::write2(
@@ -35,7 +35,12 @@ pub fn[Stream : ToStream] Tcp::write2(
   write_cb : () -> Unit,
   error_cb : (Errno) -> Unit,
 ) -> Write raise Errno {
-  self.to_stream().write2(bufs, send_handle.to_stream(), write_cb, error_cb)
+  ToStream::to_stream(self).write2(
+    bufs,
+    ToStream::to_stream(send_handle),
+    write_cb,
+    error_cb,
+  )
 }
 
 ///|
@@ -46,7 +51,12 @@ pub fn[Stream : ToStream] Tcp::try_write2(
   write_cb : () -> Unit,
   error_cb : (Errno) -> Unit,
 ) -> Write raise Errno {
-  self.to_stream().try_write2(bufs, send_handle.to_stream(), write_cb, error_cb)
+  ToStream::to_stream(self).try_write2(
+    bufs,
+    ToStream::to_stream(send_handle),
+    write_cb,
+    error_cb,
+  )
 }
 
 ///|
@@ -54,7 +64,7 @@ extern "c" fn uv_tcp_make() -> Tcp = "moonbit_uv_tcp_make"
 
 ///|
 #owned(uv, tcp)
-extern "c" fn uv_tcp_init(uv : Loop, tcp : Tcp) -> Int = "moonbit_uv_tcp_init"
+extern "c" fn uv_tcp_init(uv : Loop, tcp : Tcp) -> Int32 = "moonbit_uv_tcp_init"
 
 ///|
 pub fn Tcp::new(uv : Loop) -> Tcp raise Errno {
@@ -68,7 +78,7 @@ pub fn Tcp::new(uv : Loop) -> Tcp raise Errno {
 
 ///|
 #owned(uv, tcp)
-extern "c" fn uv_tcp_init_ex(uv : Loop, tcp : Tcp, flags : UInt) -> Int = "moonbit_uv_tcp_init_ex"
+extern "c" fn uv_tcp_init_ex(uv : Loop, tcp : Tcp, flags : UInt32) -> Int32 = "moonbit_uv_tcp_init_ex"
 
 ///|
 pub fn Tcp::new_ex(uv : Loop, domain : AddressFamily) -> Tcp raise Errno {
@@ -82,7 +92,7 @@ pub fn Tcp::new_ex(uv : Loop, domain : AddressFamily) -> Tcp raise Errno {
 
 ///|
 #owned(tcp, os_sock)
-extern "c" fn uv_tcp_open(tcp : Tcp, os_sock : OsSock) -> Int = "moonbit_uv_tcp_open"
+extern "c" fn uv_tcp_open(tcp : Tcp, os_sock : OsSock) -> Int32 = "moonbit_uv_tcp_open"
 
 ///|
 pub fn Tcp::open(self : Tcp, os_sock : OsSock) -> Unit raise Errno {
@@ -94,21 +104,21 @@ pub fn Tcp::open(self : Tcp, os_sock : OsSock) -> Unit raise Errno {
 
 ///|
 #owned(tcp, addr)
-extern "c" fn uv_tcp_bind(tcp : Tcp, addr : Sockaddr, flags : UInt) -> Int = "moonbit_uv_tcp_bind"
+extern "c" fn uv_tcp_bind(tcp : Tcp, addr : Sockaddr, flags : UInt32) -> Int32 = "moonbit_uv_tcp_bind"
 
 ///|
-struct TcpBindFlags(UInt)
+struct TcpBindFlags(UInt32)
 
 ///|
-const TCP_IPV6ONLY : UInt = 1
+const TCP_IPV6ONLY : UInt32 = 1
 
 ///|
-const TCP_REUSEPORT : UInt = 2
+const TCP_REUSEPORT : UInt32 = 2
 
 ///|
 pub fn TcpBindFlags::new(
-  ipv6_only? : Bool = false,
-  reuse_port? : Bool = false,
+  ipv6_only~ : Bool = false,
+  reuse_port~ : Bool = false,
 ) -> TcpBindFlags {
   let mut flags = 0U
   if ipv6_only {
@@ -164,8 +174,8 @@ extern "c" fn uv_tcp_connect(
   req : Connect,
   handle : Tcp,
   addr : Sockaddr,
-  cb : (Connect, Int) -> Unit,
-) -> Int = "moonbit_uv_tcp_connect"
+  cb : (Connect, Int32) -> Unit,
+) -> Int32 = "moonbit_uv_tcp_connect"
 
 ///|
 pub fn[Sockaddr : ToSockaddr] Tcp::connect(
@@ -174,7 +184,7 @@ pub fn[Sockaddr : ToSockaddr] Tcp::connect(
   connect_cb : () -> Unit,
   error_cb : (Errno) -> Unit,
 ) -> Connect raise Errno {
-  fn cb(_ : Connect, status : Int) {
+  fn cb(_ : Connect, status : Int32) {
     if status < 0 {
       error_cb(Errno::of_int(status))
     } else {
@@ -192,7 +202,7 @@ pub fn[Sockaddr : ToSockaddr] Tcp::connect(
 
 ///|
 #owned(tcp)
-extern "c" fn uv_tcp_nodelay(tcp : Tcp, enable : Bool) -> Int = "moonbit_uv_tcp_nodelay"
+extern "c" fn uv_tcp_nodelay(tcp : Tcp, enable : Bool) -> Int32 = "moonbit_uv_tcp_nodelay"
 
 ///|
 /// Enable `TCP_NODELAY`, which disables Nagle’s algorithm.
@@ -205,7 +215,11 @@ pub fn Tcp::nodelay(self : Tcp, enable : Bool) -> Unit raise Errno {
 
 ///|
 #owned(tcp)
-extern "c" fn uv_tcp_keepalive(tcp : Tcp, enable : Bool, delay : UInt) -> Int = "moonbit_uv_tcp_keepalive"
+extern "c" fn uv_tcp_keepalive(
+  tcp : Tcp,
+  enable : Bool,
+  delay : UInt32,
+) -> Int32 = "moonbit_uv_tcp_keepalive"
 
 ///|
 /// Enable / disable TCP keep-alive. delay is the initial delay in seconds,
@@ -222,7 +236,7 @@ extern "c" fn uv_tcp_keepalive(tcp : Tcp, enable : Bool, delay : UInt) -> Int = 
 pub fn Tcp::keepalive(
   self : Tcp,
   enable : Bool,
-  delay? : UInt = 0U,
+  delay~ : UInt32 = 0U,
 ) -> Unit raise Errno {
   let status = uv_tcp_keepalive(self, enable, delay)
   if status < 0 {
@@ -235,10 +249,10 @@ pub fn Tcp::keepalive(
 extern "c" fn uv_tcp_keepalive_ex(
   tcp : Tcp,
   on : Bool,
-  idle : UInt,
-  interval : UInt,
-  count : UInt,
-) -> Int = "moonbit_uv_tcp_keepalive_ex"
+  idle : UInt32,
+  interval : UInt32,
+  count : UInt32,
+) -> Int32 = "moonbit_uv_tcp_keepalive_ex"
 
 ///|
 /// Enable / disable TCP keep-alive with all socket options: `TCP_KEEPIDLE`,
@@ -251,9 +265,9 @@ extern "c" fn uv_tcp_keepalive_ex(
 pub fn Tcp::keepalive_ex(
   self : Tcp,
   on : Bool,
-  idle~ : UInt,
-  interval~ : UInt,
-  count~ : UInt,
+  idle~ : UInt32,
+  interval~ : UInt32,
+  count~ : UInt32,
 ) -> Unit raise Errno {
   if idle < 1U || interval < 1U || count < 1U {
     raise Errno::EINVAL
@@ -266,7 +280,7 @@ pub fn Tcp::keepalive_ex(
 
 ///|
 #owned(tcp, addr)
-extern "c" fn uv_tcp_getsockname(tcp : Tcp, addr : Sockaddr) -> Int = "moonbit_uv_tcp_getsockname"
+extern "c" fn uv_tcp_getsockname(tcp : Tcp, addr : Sockaddr) -> Int32 = "moonbit_uv_tcp_getsockname"
 
 ///|
 /// Get the current address to which the handle is bound.
@@ -282,7 +296,7 @@ pub fn Tcp::getsockname(self : Tcp) -> Sockaddr raise Errno {
 
 ///|
 #owned(tcp, addr)
-extern "c" fn uv_tcp_getpeername(tcp : Tcp, addr : Sockaddr) -> Int = "moonbit_uv_tcp_getpeername"
+extern "c" fn uv_tcp_getpeername(tcp : Tcp, addr : Sockaddr) -> Int32 = "moonbit_uv_tcp_getpeername"
 
 ///|
 /// Get the address of the peer connected to the handle.
@@ -298,7 +312,7 @@ pub fn Tcp::getpeername(self : Tcp) -> Sockaddr raise Errno {
 
 ///|
 #owned(tcp)
-extern "c" fn uv_tcp_close_reset(tcp : Tcp, cb : () -> Unit) -> Int = "moonbit_uv_tcp_close_reset"
+extern "c" fn uv_tcp_close_reset(tcp : Tcp, cb : () -> Unit) -> Int32 = "moonbit_uv_tcp_close_reset"
 
 ///|
 /// Resets a TCP connection by sending a RST packet. This is accomplished by
@@ -316,7 +330,7 @@ pub fn Tcp::close_reset(self : Tcp, close_cb : () -> Unit) -> Unit raise Errno {
 
 ///|
 #owned(tcp)
-extern "c" fn uv_tcp_simultaneous_accepts(tcp : Tcp, enable : Bool) -> Int = "moonbit_uv_tcp_simultaneous_accepts"
+extern "c" fn uv_tcp_simultaneous_accepts(tcp : Tcp, enable : Bool) -> Int32 = "moonbit_uv_tcp_simultaneous_accepts"
 
 ///|
 /// Enable / disable simultaneous asynchronous accept requests that are queued

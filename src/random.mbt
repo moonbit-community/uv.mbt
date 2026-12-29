@@ -16,7 +16,7 @@
 type Random
 
 ///|
-pub impl ToReq for Random with to_req(self : Random) -> Req = "%identity"
+pub impl ToReq for Random with fn to_req(self : Random) -> Req = "%identity"
 
 ///|
 extern "c" fn uv_random_make() -> Random = "moonbit_uv_random_make"
@@ -27,18 +27,18 @@ extern "c" fn uv_random(
   uv : Loop,
   req : Random,
   buffer : Bytes,
-  buffer_offset : Int,
-  buffer_length : Int,
-  flags : Int,
-  random_cb : (Random, Int, Bytes, Int, Int) -> Unit,
-) -> Int = "moonbit_uv_random"
+  buffer_offset : Int32,
+  buffer_length : Int32,
+  flags : Int32,
+  random_cb : (Random, Int32, Bytes, Int32, Int32) -> Unit,
+) -> Int32 = "moonbit_uv_random"
 
 ///|
 #as_free_fn
 pub fn Loop::random(
   self : Loop,
   buffer : BytesView,
-  flags : Int,
+  flags : Int32,
   random_cb : (BytesView) -> Unit,
   error_cb : (Errno) -> Unit,
 ) -> Random raise Errno {
@@ -69,10 +69,10 @@ extern "c" fn uv_random_sync(
   uv : Loop,
   req : Random,
   buffer : Bytes,
-  buffer_offset : Int,
-  buffer_length : Int,
-  flags : Int,
-) -> Int = "moonbit_uv_random_sync"
+  buffer_offset : Int32,
+  buffer_length : Int32,
+  flags : Int32,
+) -> Int32 = "moonbit_uv_random_sync"
 
 ///|
 /// Synchronously generates random data.
@@ -105,7 +105,7 @@ extern "c" fn uv_random_sync(
 pub fn Loop::random_sync(
   self : Loop,
   buffer : BytesView,
-  flags : Int,
+  flags : Int32,
 ) -> Unit raise Errno {
   let req = uv_random_make()
   let buffer_offset = buffer.start_offset()

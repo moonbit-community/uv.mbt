@@ -33,10 +33,10 @@
 type Async
 
 ///|
-pub impl ToHandle for Async with to_handle(handle : Async) -> Handle = "%identity"
+pub impl ToHandle for Async with fn to_handle(handle : Async) -> Handle = "%identity"
 
 ///|
-pub impl ToHandle for Async with of_handle(handle : Handle) -> Async = "%identity"
+pub impl ToHandle for Async with fn of_handle(handle : Handle) -> Async = "%identity"
 
 ///|
 extern "c" fn uv_async_make() -> Async = "moonbit_uv_async_make"
@@ -47,7 +47,7 @@ extern "c" fn uv_async_init(
   uv : Loop,
   handle : Async,
   cb : (Async) -> Unit,
-) -> Int = "moonbit_uv_async_init"
+) -> Int32 = "moonbit_uv_async_init"
 
 ///|
 /// Create a new async handle.
@@ -66,7 +66,7 @@ pub fn Async::new(self : Loop, cb : (Async) -> Unit) -> Async raise Errno {
 
 ///|
 #owned(handle)
-extern "c" fn uv_async_send(handle : Async) -> Int = "moonbit_uv_async_send"
+extern "c" fn uv_async_send(handle : Async) -> Int32 = "moonbit_uv_async_send"
 
 ///|
 /// Wake up the event loop and call the async handle's callback.

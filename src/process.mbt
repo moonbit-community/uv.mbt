@@ -19,32 +19,33 @@ pub extern "c" fn disable_stdio_inheritance() = "moonbit_uv_disable_stdio_inheri
 type Process
 
 ///|
-pub impl ToHandle for Process with to_handle(self : Process) -> Handle = "%identity"
+pub impl ToHandle for Process with fn to_handle(self : Process) -> Handle = "%identity"
 
 ///|
-pub impl ToHandle for Process with of_handle(handle) = "%identity"
+pub impl ToHandle for Process with fn of_handle(handle) = "%identity"
 
 ///|
-struct Pid(Int) derive(Eq, Compare, Hash)
+#derive(Eq, Compare, Hash)
+struct Pid(Int32)
 
 ///|
-pub impl Show for Pid with output(self : Pid, logger : &Logger) -> Unit {
+pub impl Show for Pid with fn output(self : Pid, logger : &Logger) -> Unit {
   logger.write_string(self.0.to_string())
 }
 
 ///|
-pub fn Pid::to_int(self : Pid) -> Int {
+pub fn Pid::to_int(self : Pid) -> Int32 {
   self.0
 }
 
 ///|
-pub fn Pid::of_int(pid : Int) -> Pid {
+pub fn Pid::of_int(pid : Int32) -> Pid {
   Pid(pid)
 }
 
 ///|
 #owned(process)
-extern "c" fn uv_process_get_pid(process : Process) -> Int = "moonbit_uv_process_get_pid"
+extern "c" fn uv_process_get_pid(process : Process) -> Int32 = "moonbit_uv_process_get_pid"
 
 ///|
 pub fn Process::pid(self : Process) -> Pid {
@@ -70,7 +71,7 @@ priv enum ProcessFlag {
 }
 
 ///|
-fn ProcessFlag::to_int(self : ProcessFlag) -> UInt = "%identity"
+fn ProcessFlag::to_int(self : ProcessFlag) -> UInt32 = "%identity"
 
 ///|
 extern "c" fn uv_process_options_make() -> ProcessOptions = "moonbit_uv_process_options_make"
@@ -79,7 +80,7 @@ extern "c" fn uv_process_options_make() -> ProcessOptions = "moonbit_uv_process_
 #owned(process_options)
 extern "c" fn uv_process_options_set_exit_cb(
   process_options : ProcessOptions,
-  exit_cb : (Process, Int64, Int) -> Unit,
+  exit_cb : (Process, Int64, Int32) -> Unit,
 ) = "moonbit_uv_process_options_set_exit_cb"
 
 ///|
@@ -114,7 +115,7 @@ extern "c" fn uv_process_options_set_cwd(
 #owned(process_options)
 extern "c" fn uv_process_options_set_flags(
   process_options : ProcessOptions,
-  flags : UInt,
+  flags : UInt32,
 ) = "moonbit_uv_process_options_set_flags"
 
 ///|
@@ -147,7 +148,7 @@ pub fn ProcessOptions::new(
   stdio? : Array[StdioContainer],
   uid? : Uid,
   gid? : Gid,
-  exit_cb : (Process, Int64, Int) -> Unit,
+  exit_cb : (Process, Int64, Int32) -> Unit,
 ) -> ProcessOptions {
   let mut flags = 0U
   let options = uv_process_options_make()
@@ -200,17 +201,17 @@ pub extern "c" fn StdioContainer::ignore() -> StdioContainer = "moonbit_uv_stdio
 #owned(stream)
 extern "c" fn uv_stdio_container_create_pipe(
   stream : Stream,
-  readable? : Bool = false,
-  writable? : Bool = false,
-  non_block? : Bool = false,
+  readable~ : Bool = false,
+  writable~ : Bool = false,
+  non_block~ : Bool = false,
 ) -> StdioContainer = "moonbit_uv_stdio_container_create_pipe"
 
 ///|
 pub fn[Stream : ToStream] StdioContainer::create_pipe(
   stream : Stream,
-  readable? : Bool = false,
-  writable? : Bool = false,
-  non_block? : Bool = false,
+  readable~ : Bool = false,
+  writable~ : Bool = false,
+  non_block~ : Bool = false,
 ) -> StdioContainer {
   return uv_stdio_container_create_pipe(
     stream.to_stream(),
@@ -221,7 +222,7 @@ pub fn[Stream : ToStream] StdioContainer::create_pipe(
 }
 
 ///|
-extern "c" fn uv_stdio_container_inherit_fd(fd : Int) -> StdioContainer = "moonbit_uv_stdio_container_inherit_fd"
+extern "c" fn uv_stdio_container_inherit_fd(fd : Int32) -> StdioContainer = "moonbit_uv_stdio_container_inherit_fd"
 
 ///|
 pub fn StdioContainer::inherit_file(file : File) -> StdioContainer {
@@ -246,7 +247,7 @@ extern "c" fn uv_spawn(
   uv : Loop,
   process : Process,
   options : ProcessOptions,
-) -> Int = "moonbit_uv_spawn"
+) -> Int32 = "moonbit_uv_spawn"
 
 ///|
 #as_free_fn
@@ -264,7 +265,7 @@ pub fn Loop::spawn(
 
 ///|
 #owned(process)
-extern "c" fn uv_process_kill(process : Process, signum : Int) -> Int = "moonbit_uv_process_kill"
+extern "c" fn uv_process_kill(process : Process, signum : Int32) -> Int32 = "moonbit_uv_process_kill"
 
 ///|
 pub fn Process::kill(self : Process, signum : Signum) -> Unit raise Errno {
@@ -275,7 +276,7 @@ pub fn Process::kill(self : Process, signum : Signum) -> Unit raise Errno {
 }
 
 ///|
-extern "c" fn uv_kill(pid : Int, signum : Signum) -> Int = "moonbit_uv_kill"
+extern "c" fn uv_kill(pid : Int32, signum : Signum) -> Int32 = "moonbit_uv_kill"
 
 ///|
 pub fn kill(pid : Pid, signum : Signum) -> Unit raise Errno {

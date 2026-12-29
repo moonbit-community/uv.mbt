@@ -20,7 +20,7 @@ extern "c" fn uv_signal_make() -> Signal = "moonbit_uv_signal_make"
 
 ///|
 #owned(uv, signal)
-extern "c" fn uv_signal_init(uv : Loop, signal : Signal) -> Int = "moonbit_uv_signal_init"
+extern "c" fn uv_signal_init(uv : Loop, signal : Signal) -> Int32 = "moonbit_uv_signal_init"
 
 ///|
 pub fn Signal::new(self : Loop) -> Signal raise Errno {
@@ -36,26 +36,26 @@ pub fn Signal::new(self : Loop) -> Signal raise Errno {
 #owned(signal)
 extern "c" fn uv_signal_start(
   signal : Signal,
-  cb : (Signal, Int) -> Unit,
-  signum : Int,
-) -> Int = "moonbit_uv_signal_start"
+  cb : (Signal, Int32) -> Unit,
+  signum : Int32,
+) -> Int32 = "moonbit_uv_signal_start"
 
 ///|
 #owned(signal)
 extern "c" fn uv_signal_start_oneshot(
   signal : Signal,
-  cb : (Signal, Int) -> Unit,
-  signum : Int,
-) -> Int = "moonbit_uv_signal_start_oneshot"
+  cb : (Signal, Int32) -> Unit,
+  signum : Int32,
+) -> Int32 = "moonbit_uv_signal_start_oneshot"
 
 ///|
 pub fn Signal::start(
   self : Signal,
   cb : (Signal, Signum) -> Unit,
   signum : Signum,
-  oneshot? : Bool = false,
+  oneshot~ : Bool = false,
 ) -> Unit raise Errno {
-  fn uv_cb(signal : Signal, signum : Int) {
+  fn uv_cb(signal : Signal, signum : Int32) {
     cb(signal, signum)
   }
 
@@ -71,7 +71,7 @@ pub fn Signal::start(
 
 ///|
 #owned(signal)
-extern "c" fn uv_signal_stop(signal : Signal) -> Int = "moonbit_uv_signal_stop"
+extern "c" fn uv_signal_stop(signal : Signal) -> Int32 = "moonbit_uv_signal_stop"
 
 ///|
 pub fn Signal::stop(self : Signal) -> Unit raise Errno {
@@ -82,61 +82,61 @@ pub fn Signal::stop(self : Signal) -> Unit raise Errno {
 }
 
 ///|
-extern "c" fn uv_SIGHUP() -> Int = "moonbit_uv_SIGHUP"
+extern "c" fn uv_SIGHUP() -> Int32 = "moonbit_uv_SIGHUP"
 
 ///|
-let _SIGHUP : Int = uv_SIGHUP()
+let _SIGHUP : Int32 = uv_SIGHUP()
 
 ///|
-extern "c" fn uv_SIGINT() -> Int = "moonbit_uv_SIGINT"
+extern "c" fn uv_SIGINT() -> Int32 = "moonbit_uv_SIGINT"
 
 ///|
-let _SIGINT : Int = uv_SIGINT()
+let _SIGINT : Int32 = uv_SIGINT()
 
 ///|
-extern "c" fn uv_SIGQUIT() -> Int = "moonbit_uv_SIGQUIT"
+extern "c" fn uv_SIGQUIT() -> Int32 = "moonbit_uv_SIGQUIT"
 
 ///|
-let _SIGQUIT : Int = uv_SIGQUIT()
+let _SIGQUIT : Int32 = uv_SIGQUIT()
 
 ///|
-extern "c" fn uv_SIGABRT() -> Int = "moonbit_uv_SIGABRT"
+extern "c" fn uv_SIGABRT() -> Int32 = "moonbit_uv_SIGABRT"
 
 ///|
-let _SIGABRT : Int = uv_SIGABRT()
+let _SIGABRT : Int32 = uv_SIGABRT()
 
 ///|
-extern "c" fn uv_SIGTERM() -> Int = "moonbit_uv_SIGTERM"
+extern "c" fn uv_SIGTERM() -> Int32 = "moonbit_uv_SIGTERM"
 
 ///|
-let _SIGTERM : Int = uv_SIGTERM()
+let _SIGTERM : Int32 = uv_SIGTERM()
 
 ///|
-extern "c" fn uv_SIGWINCH() -> Int = "moonbit_uv_SIGWINCH"
+extern "c" fn uv_SIGWINCH() -> Int32 = "moonbit_uv_SIGWINCH"
 
 ///|
-let _SIGWINCH : Int = uv_SIGWINCH()
+let _SIGWINCH : Int32 = uv_SIGWINCH()
 
 ///|
-extern "c" fn uv_SIGPIPE() -> Int = "moonbit_uv_SIGPIPE"
+extern "c" fn uv_SIGPIPE() -> Int32 = "moonbit_uv_SIGPIPE"
 
 ///|
-let _SIGPIPE : Int = uv_SIGPIPE()
+let _SIGPIPE : Int32 = uv_SIGPIPE()
 
 ///|
-extern "c" fn uv_SIGPROF() -> Int = "moonbit_uv_SIGPROF"
+extern "c" fn uv_SIGPROF() -> Int32 = "moonbit_uv_SIGPROF"
 
 ///|
-let _SIGPROF : Int = uv_SIGPROF()
+let _SIGPROF : Int32 = uv_SIGPROF()
 
 ///|
-extern "c" fn uv_SIGTSTP() -> Int = "moonbit_uv_SIGTSTP"
+extern "c" fn uv_SIGTSTP() -> Int32 = "moonbit_uv_SIGTSTP"
 
 ///|
-let _SIGTSTP : Int = uv_SIGTSTP()
+let _SIGTSTP : Int32 = uv_SIGTSTP()
 
 ///|
-struct Signum(Int)
+struct Signum(Int32)
 
 ///|
 pub fn Signum::sighup() -> Signum {

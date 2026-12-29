@@ -36,7 +36,7 @@ pub extern "c" fn Passwd::shell(passwd : Passwd) -> Bytes = "moonbit_uv_passwd_g
 
 ///|
 #owned(passwd)
-extern "c" fn uv_os_get_passwd(passwd : Passwd) -> Int = "moonbit_uv_os_get_passwd"
+extern "c" fn uv_os_get_passwd(passwd : Passwd) -> Int32 = "moonbit_uv_os_get_passwd"
 
 ///|
 /// ```
@@ -57,7 +57,7 @@ pub fn os_get_passwd() -> Passwd raise Errno {
 
 ///|
 #owned(passwd)
-extern "c" fn uv_os_get_passwd2(passwd : Passwd, uid : UInt64) -> Int = "moonbit_uv_os_get_passwd2"
+extern "c" fn uv_os_get_passwd2(passwd : Passwd, uid : UInt64) -> Int32 = "moonbit_uv_os_get_passwd2"
 
 ///|
 pub fn os_get_passwd2(uid : Uid) -> Passwd raise Errno {
@@ -89,7 +89,7 @@ pub extern "c" fn Group::members(group : Group) -> FixedArray[Bytes] = "moonbit_
 
 ///|
 #owned(group)
-extern "c" fn uv_os_get_group(group : Group, gid : Gid) -> Int = "moonbit_uv_os_get_group"
+extern "c" fn uv_os_get_group(group : Group, gid : Gid) -> Int32 = "moonbit_uv_os_get_group"
 
 ///|
 pub fn os_get_group(gid : Gid) -> Group raise Errno {

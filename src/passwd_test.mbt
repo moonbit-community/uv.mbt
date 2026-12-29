@@ -40,7 +40,7 @@ test "group" {
   }
   let passwd = @uv.os_get_passwd()
   let group = @uv.os_get_group(passwd.gid())
-  ignore(group.name().to_json())
+  ignore(ToJson::to_json(group.name()))
   ignore(group.gid().0)
-  ignore(group.members().to_json())
+  ignore(ToJson::to_json(group.members()))
 }

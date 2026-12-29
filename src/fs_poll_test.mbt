@@ -20,7 +20,7 @@ test "FsPoll" {
   let uv = @uv.Loop::new()
   let fs_poll = @uv.FsPoll::new(uv)
   let errors : Array[Error] = []
-  let events : Array[(Stat, Stat)] = []
+  let events : Array[(@uv.Stat, @uv.Stat)] = []
   fs_poll.start(
     b"test/fixtures/",
     1000,

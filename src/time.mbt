@@ -28,10 +28,10 @@ pub fn hrtime() -> UInt64 {
 }
 
 ///|
-extern "c" fn uv_sleep(milliseconds : UInt) = "moonbit_uv_sleep"
+extern "c" fn uv_sleep(milliseconds : UInt32) = "moonbit_uv_sleep"
 
 ///|
-pub fn sleep(milliseconds : UInt) -> Unit {
+pub fn sleep(milliseconds : UInt32) -> Unit {
   uv_sleep(milliseconds)
 }
 
@@ -80,7 +80,7 @@ pub(all) enum ClockId {
 extern "c" fn uv_clock_gettime(
   clock_id : ClockId,
   ts : FixedArray[Int64],
-) -> Int = "moonbit_uv_clock_gettime"
+) -> Int32 = "moonbit_uv_clock_gettime"
 
 ///|
 pub struct Timespec64(FixedArray[Int64])
@@ -91,14 +91,14 @@ pub fn Timespec64::sec(self : Timespec64) -> Int64 {
 }
 
 ///|
-pub fn Timespec64::nsec(self : Timespec64) -> Int {
+pub fn Timespec64::nsec(self : Timespec64) -> Int32 {
   self.0[1].to_int()
 }
 
 ///|
 pub fn clock_gettime(clock_id : ClockId) -> Timespec64 raise Errno {
   let ts : FixedArray[Int64] = FixedArray::make(2, 0)
-  let result : Int = uv_clock_gettime(clock_id, ts)
+  let result : Int32 = uv_clock_gettime(clock_id, ts)
   if result < 0 {
     raise Errno::of_int(result)
   }
@@ -114,18 +114,18 @@ pub fn Timeval64::sec(self : Timeval64) -> Int64 {
 }
 
 ///|
-pub fn Timeval64::usec(self : Timeval64) -> Int {
+pub fn Timeval64::usec(self : Timeval64) -> Int32 {
   self.0[1].to_int()
 }
 
 ///|
 #owned(tv)
-extern "c" fn uv_gettimeofday(tv : FixedArray[Int64]) -> Int = "moonbit_uv_gettimeofday"
+extern "c" fn uv_gettimeofday(tv : FixedArray[Int64]) -> Int32 = "moonbit_uv_gettimeofday"
 
 ///|
 pub fn gettimeofday() -> Timeval64 raise Errno {
   let tv : FixedArray[Int64] = FixedArray::make(2, 0)
-  let result : Int = uv_gettimeofday(tv)
+  let result : Int32 = uv_gettimeofday(tv)
   if result < 0 {
     raise Errno::of_int(result)
   }

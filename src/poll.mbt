@@ -16,13 +16,13 @@
 type Poll
 
 ///|
-pub impl ToHandle for Poll with to_handle(poll : Poll) -> Handle = "%identity"
+pub impl ToHandle for Poll with fn to_handle(poll : Poll) -> Handle = "%identity"
 
 ///|
-pub impl ToHandle for Poll with of_handle(handle : Handle) -> Poll = "%identity"
+pub impl ToHandle for Poll with fn of_handle(handle : Handle) -> Poll = "%identity"
 
 ///|
-struct PollEvent(Int)
+struct PollEvent(Int32)
 
 ///|
 const POLL_EVENT_READABLE = 1
@@ -77,12 +77,12 @@ pub fn PollEvent::is_prioritized(self : PollEvent) -> Bool {
 }
 
 ///|
-pub impl BitOr for PollEvent with lor(self : PollEvent, other : PollEvent) -> PollEvent {
+pub impl BitOr for PollEvent with fn lor(self : PollEvent, other : PollEvent) -> PollEvent {
   self.0 | other.0
 }
 
 ///|
-pub impl BitAnd for PollEvent with land(self : PollEvent, other : PollEvent) -> PollEvent {
+pub impl BitAnd for PollEvent with fn land(self : PollEvent, other : PollEvent) -> PollEvent {
   self.0 & other.0
 }
 
@@ -91,7 +91,7 @@ extern "c" fn uv_poll_make() -> Poll = "moonbit_uv_poll_make"
 
 ///|
 #owned(uv, poll)
-extern "c" fn uv_poll_init(uv : Loop, poll : Poll, fd : Int) -> Int = "moonbit_uv_poll_init"
+extern "c" fn uv_poll_init(uv : Loop, poll : Poll, fd : Int32) -> Int32 = "moonbit_uv_poll_init"
 
 ///|
 pub fn Poll::file(self : Loop, fd : File) -> Poll raise Errno {
@@ -109,7 +109,7 @@ extern "c" fn uv_poll_init_socket(
   uv : Loop,
   poll : Poll,
   socket : OsSock,
-) -> Int = "moonbit_uv_poll_init_socket"
+) -> Int32 = "moonbit_uv_poll_init_socket"
 
 ///|
 pub fn Poll::socket(self : Loop, socket : OsSock) -> Poll raise Errno {
@@ -125,13 +125,13 @@ pub fn Poll::socket(self : Loop, socket : OsSock) -> Poll raise Errno {
 #owned(poll)
 extern "c" fn uv_poll_start(
   poll : Poll,
-  events : Int,
-  cb : (Poll, Int, Int) -> Unit,
-) -> Int = "moonbit_uv_poll_start"
+  events : Int32,
+  cb : (Poll, Int32, Int32) -> Unit,
+) -> Int32 = "moonbit_uv_poll_start"
 
 ///|
 #owned(poll)
-extern "c" fn uv_poll_stop(poll : Poll) -> Int = "moonbit_uv_poll_stop"
+extern "c" fn uv_poll_stop(poll : Poll) -> Int32 = "moonbit_uv_poll_stop"
 
 ///|
 pub fn Poll::start(

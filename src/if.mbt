@@ -13,36 +13,36 @@
 // limitations under the License.
 
 ///|
-extern "c" fn uv_IF_NAMESIZE() -> Int = "moonbit_uv_IF_NAMESIZE"
+extern "c" fn uv_IF_NAMESIZE() -> Int32 = "moonbit_uv_IF_NAMESIZE"
 
 ///|
-let _IF_NAMESIZE : Int = uv_IF_NAMESIZE()
+let _IF_NAMESIZE : Int32 = uv_IF_NAMESIZE()
 
 ///|
-struct IfIndex(UInt)
+struct IfIndex(UInt32)
 
 ///|
-pub impl Show for IfIndex with output(self : IfIndex, logger : &Logger) -> Unit {
+pub impl Show for IfIndex with fn output(self : IfIndex, logger : &Logger) -> Unit {
   logger.write_string(self.0.to_string())
 }
 
 ///|
-pub impl ToJson for IfIndex with to_json(self : IfIndex) -> Json {
-  return self.0.to_json()
+pub impl ToJson for IfIndex with fn to_json(self : IfIndex) -> Json {
+  return ToJson::to_json(self.0)
 }
 
 ///|
 #borrow(name, size)
 extern "c" fn uv_if_indextoname(
-  index : UInt,
+  index : UInt32,
   name : FixedArray[Byte],
-  size : Ref[Int],
-) -> Int = "moonbit_uv_if_indextoname"
+  size : Ref[Int32],
+) -> Int32 = "moonbit_uv_if_indextoname"
 
 ///|
 pub fn IfIndex::to_name(self : IfIndex) -> Bytes raise {
   let mut name : FixedArray[Byte] = FixedArray::make(_IF_NAMESIZE, 0)
-  let size : Ref[Int] = Ref::new(name.length())
+  let size : Ref[Int32] = Ref(name.length())
   let mut status = uv_if_indextoname(self.0, name, size)
   if status == _ENOBUFS {
     name = FixedArray::make(size.val, 0)
@@ -58,7 +58,7 @@ pub fn IfIndex::to_name(self : IfIndex) -> Bytes raise {
 
 ///|
 #borrow(iid)
-extern "c" fn uv_if_indextoiid(index : UInt, iid : FixedArray[Byte]) -> Int = "moonbit_uv_if_indextoiid"
+extern "c" fn uv_if_indextoiid(index : UInt32, iid : FixedArray[Byte]) -> Int32 = "moonbit_uv_if_indextoiid"
 
 ///|
 pub fn IfIndex::to_iid(self : IfIndex) -> Bytes raise {
@@ -80,7 +80,7 @@ pub fn IfIndex::to_iid(self : IfIndex) -> Bytes raise {
 struct PhysAddr(UInt64)
 
 ///|
-pub impl Show for PhysAddr with output(self : PhysAddr, logger : &Logger) -> Unit {
+pub impl Show for PhysAddr with fn output(self : PhysAddr, logger : &Logger) -> Unit {
   let b0 = (self.0 >> 40) & 0xff
   let b1 = (self.0 >> 32) & 0xff
   let b2 = (self.0 >> 24) & 0xff
@@ -101,24 +101,25 @@ pub impl Show for PhysAddr with output(self : PhysAddr, logger : &Logger) -> Uni
 }
 
 ///|
-pub impl ToJson for PhysAddr with to_json(self : PhysAddr) -> Json {
-  return self.to_string().to_json()
+pub impl ToJson for PhysAddr with fn to_json(self : PhysAddr) -> Json {
+  return ToJson::to_json(Show::to_string(self))
 }
 
 ///|
+#derive(ToJson)
 pub struct InterfaceAddress {
   name : Bytes
   phys_addr : PhysAddr
   is_internal : Bool
   address : Sockaddr
   netmask : Sockaddr
-} derive(ToJson)
+}
 
 ///|
 extern "c" fn uv_interface_address_sizeof() -> UInt64 = "moonbit_uv_interface_address_sizeof"
 
 ///|
-impl @sizeof.Sized for InterfaceAddress with size() -> @c.Size {
+impl @sizeof.Sized for InterfaceAddress with fn size() -> @c.Size {
   uv_interface_address_sizeof()
 }
 
@@ -135,7 +136,7 @@ extern "c" fn uv_interface_address_phys_addr(
 ///|
 extern "c" fn uv_interface_address_is_internal(
   address : @c.Pointer[InterfaceAddress],
-) -> Int = "moonbit_uv_interface_address_is_internal"
+) -> Int32 = "moonbit_uv_interface_address_is_internal"
 
 ///|
 extern "c" fn uv_interface_address_address(
@@ -148,7 +149,7 @@ extern "c" fn uv_interface_address_netmask(
 ) -> Sockaddr = "moonbit_uv_interface_address_netmask"
 
 ///|
-impl @pointer.Load for InterfaceAddress with load(
+impl @pointer.Load for InterfaceAddress with fn load(
   self : @c.Pointer[InterfaceAddress],
 ) -> InterfaceAddress {
   return InterfaceAddress::{
@@ -164,19 +165,19 @@ impl @pointer.Load for InterfaceAddress with load(
 #owned(addresses, count)
 extern "c" fn uv_interface_addresses(
   addresses : Ref[@c.Pointer[InterfaceAddress]],
-  count : Ref[Int],
-) -> Int = "moonbit_uv_interface_addresses"
+  count : Ref[Int32],
+) -> Int32 = "moonbit_uv_interface_addresses"
 
 ///|
 extern "c" fn uv_free_interface_addresses(
   addresses : @c.Pointer[InterfaceAddress],
-  count : Int,
+  count : Int32,
 ) = "moonbit_uv_free_interface_addresses"
 
 ///|
 pub fn interface_addresses() -> FixedArray[InterfaceAddress] raise {
-  let addresses = Ref::new(@c.Pointer::null())
-  let count : Ref[Int] = Ref::new(0)
+  let addresses = Ref(@c.Pointer::null())
+  let count : Ref[Int32] = Ref(0)
   let status = uv_interface_addresses(addresses, count)
   if status < 0 {
     raise Errno::of_int(status)

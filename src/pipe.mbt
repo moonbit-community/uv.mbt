@@ -22,20 +22,20 @@ pub fn Pipe::to_handle(self : Pipe) -> Handle = "%identity"
 pub fn Pipe::to_stream(self : Pipe) -> Stream = "%identity"
 
 ///|
-pub impl ToHandle for Pipe with to_handle(self) {
+pub impl ToHandle for Pipe with fn to_handle(self) {
   self.to_handle()
 }
 
 ///|
-pub impl ToHandle for Pipe with of_handle(self) = "%identity"
+pub impl ToHandle for Pipe with fn of_handle(self) = "%identity"
 
 ///|
-pub impl ToStream for Pipe with to_stream(self) {
+pub impl ToStream for Pipe with fn to_stream(self) {
   self.to_stream()
 }
 
 ///|
-pub impl ToStream for Pipe with of_stream(self) = "%identity"
+pub impl ToStream for Pipe with fn of_stream(self) = "%identity"
 
 ///|
 pub fn[Stream : ToStream] Pipe::write2(
@@ -64,22 +64,22 @@ extern "c" fn uv_pipe_make() -> Pipe = "moonbit_uv_pipe_make"
 
 ///|
 #owned(uv, pipe)
-extern "c" fn uv_pipe_init(uv : Loop, pipe : Pipe, ipc : Bool) -> Int = "moonbit_uv_pipe_init"
+extern "c" fn uv_pipe_init(uv : Loop, pipe : Pipe, ipc : Bool) -> Int32 = "moonbit_uv_pipe_init"
 
 ///|
 #owned(pipe, name)
-extern "c" fn uv_pipe_bind(pipe : Pipe, name : Bytes, flags : UInt) -> Int = "moonbit_uv_pipe_bind"
+extern "c" fn uv_pipe_bind(pipe : Pipe, name : Bytes, flags : UInt32) -> Int32 = "moonbit_uv_pipe_bind"
 
 ///|
 #owned(fds)
 extern "c" fn uv_pipe(
-  fds : FixedArray[Int],
-  read_flags : Int,
-  write_flags : Int,
-) -> Int = "moonbit_uv_pipe"
+  fds : FixedArray[Int32],
+  read_flags : Int32,
+  write_flags : Int32,
+) -> Int32 = "moonbit_uv_pipe"
 
 ///|
-pub fn Pipe::new(self : Loop, ipc? : Bool = false) -> Pipe raise Errno {
+pub fn Pipe::new(self : Loop, ipc~ : Bool = false) -> Pipe raise Errno {
   let pipe = uv_pipe_make()
   let status = uv_pipe_init(self, pipe, ipc)
   if status < 0 {
@@ -89,13 +89,13 @@ pub fn Pipe::new(self : Loop, ipc? : Bool = false) -> Pipe raise Errno {
 }
 
 ///|
-struct PipeBindFlags(UInt)
+struct PipeBindFlags(UInt32)
 
 ///|
-const PIPE_NO_TRUNCATE : UInt = 1U << 0
+const PIPE_NO_TRUNCATE : UInt32 = 1U << 0
 
 ///|
-pub fn PipeBindFlags::new(truncate? : Bool = true) -> PipeBindFlags {
+pub fn PipeBindFlags::new(truncate~ : Bool = true) -> PipeBindFlags {
   let mut flags = 0U
   if !truncate {
     flags = flags | PIPE_NO_TRUNCATE
@@ -116,13 +116,13 @@ pub fn Pipe::bind(
 }
 
 ///|
-struct PipeFlags(Int)
+struct PipeFlags(Int32)
 
 ///|
-const UV_NONBLOCK_PIPE : Int = 0x40
+const UV_NONBLOCK_PIPE : Int32 = 0x40
 
 ///|
-pub fn PipeFlags::new(non_block? : Bool = true) -> PipeFlags {
+pub fn PipeFlags::new(non_block~ : Bool = true) -> PipeFlags {
   if non_block {
     UV_NONBLOCK_PIPE
   } else {
@@ -132,10 +132,10 @@ pub fn PipeFlags::new(non_block? : Bool = true) -> PipeFlags {
 
 ///|
 pub fn pipe(
-  read_flags? : PipeFlags = UV_NONBLOCK_PIPE,
-  write_flags? : PipeFlags = UV_NONBLOCK_PIPE,
+  read_flags~ : PipeFlags = UV_NONBLOCK_PIPE,
+  write_flags~ : PipeFlags = UV_NONBLOCK_PIPE,
 ) -> (File, File) raise Errno {
-  let fds : FixedArray[Int] = [0, 0]
+  let fds : FixedArray[Int32] = [0, 0]
   let status = uv_pipe(fds, read_flags.0, write_flags.0)
   if status < 0 {
     raise Errno::of_int(status)
@@ -145,7 +145,7 @@ pub fn pipe(
 
 ///|
 #owned(pipe)
-extern "c" fn uv_pipe_open(pipe : Pipe, file : Int) -> Int = "moonbit_uv_pipe_open"
+extern "c" fn uv_pipe_open(pipe : Pipe, file : Int32) -> Int32 = "moonbit_uv_pipe_open"
 
 ///|
 pub fn Pipe::open(self : Pipe, file : File) -> Unit raise Errno {
@@ -157,10 +157,10 @@ pub fn Pipe::open(self : Pipe, file : File) -> Unit raise Errno {
 
 ///|
 #owned(pipe)
-extern "c" fn uv_pipe_pending_count(pipe : Pipe) -> UInt = "moonbit_uv_pipe_pending_count"
+extern "c" fn uv_pipe_pending_count(pipe : Pipe) -> UInt32 = "moonbit_uv_pipe_pending_count"
 
 ///|
-pub fn Pipe::pending_count(self : Pipe) -> UInt {
+pub fn Pipe::pending_count(self : Pipe) -> UInt32 {
   uv_pipe_pending_count(self)
 }
 
@@ -179,12 +179,12 @@ extern "c" fn uv_pipe_connect2(
   req : Connect,
   handle : Pipe,
   name : Bytes,
-  flags : UInt,
-  cb : (Connect, Int) -> Unit,
-) -> Int = "moonbit_uv_pipe_connect2"
+  flags : UInt32,
+  cb : (Connect, Int32) -> Unit,
+) -> Int32 = "moonbit_uv_pipe_connect2"
 
 ///|
-const UV_PIPE_NO_TRUNCATE : UInt = 1U << 0
+const UV_PIPE_NO_TRUNCATE : UInt32 = 1U << 0
 
 ///|
 pub fn Pipe::connect(
@@ -192,9 +192,9 @@ pub fn Pipe::connect(
   name : Bytes,
   connect_cb : () -> Unit,
   error_cb : (Errno) -> Unit,
-  no_truncate? : Bool = false,
+  no_truncate~ : Bool = false,
 ) -> Connect raise Errno {
-  fn cb(_ : Connect, status : Int) {
+  fn cb(_ : Connect, status : Int32) {
     if status < 0 {
       error_cb(Errno::of_int(status))
     } else {
@@ -216,7 +216,7 @@ pub fn Pipe::connect(
 
 ///|
 #owned(pipe)
-extern "c" fn uv_pipe_chmod(pipe : Pipe, mode : Int) -> Int = "moonbit_uv_pipe_chmod"
+extern "c" fn uv_pipe_chmod(pipe : Pipe, mode : Int32) -> Int32 = "moonbit_uv_pipe_chmod"
 
 ///|
 const UV_READABLE = 1
@@ -251,4 +251,4 @@ pub fn Pipe::chmod(self : Pipe, mode : PipeMode) -> Unit raise Errno {
 ///
 /// **NOTE**: This setting applies to Windows only.
 #owned(self)
-pub extern "c" fn Pipe::pending_instances(self : Pipe, count : Int) = "moonbit_uv_pipe_pending_instances"
+pub extern "c" fn Pipe::pending_instances(self : Pipe, count : Int32) = "moonbit_uv_pipe_pending_instances"

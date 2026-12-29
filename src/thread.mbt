@@ -23,15 +23,15 @@ extern "c" fn uv_thread_make() -> Thread = "moonbit_uv_thread_make"
 extern "c" fn uv_thread_create(
   thread : Thread,
   cb : () -> Unit,
-  flags : Int,
+  flags : Int32,
   stack_size : UInt64,
-) -> Int = "moonbit_uv_thread_create"
+) -> Int32 = "moonbit_uv_thread_create"
 
 ///|
-const UV_THREAD_NO_FLAGS : Int = 0
+const UV_THREAD_NO_FLAGS : Int32 = 0
 
 ///|
-const UV_THREAD_HAS_STACK_SIZE : Int = 1
+const UV_THREAD_HAS_STACK_SIZE : Int32 = 1
 
 ///|
 pub fn Thread::new(cb : () -> Unit, stack_size? : UInt64) -> Thread raise Errno {
@@ -52,18 +52,18 @@ pub fn Thread::new(cb : () -> Unit, stack_size? : UInt64) -> Thread raise Errno 
 
 ///|
 #owned(thread)
-extern "c" fn uv_thread_join(thread : Thread) -> Int = "moonbit_uv_thread_join"
+extern "c" fn uv_thread_join(thread : Thread) -> Int32 = "moonbit_uv_thread_join"
 
 ///|
 #owned(thread)
-extern "c" fn uv_thread_self(thread : Thread) -> Int = "moonbit_uv_thread_self"
+extern "c" fn uv_thread_self(thread : Thread) -> Int32 = "moonbit_uv_thread_self"
 
 ///|
 #owned(thread, other)
-extern "c" fn uv_thread_equal(thread : Thread, other : Thread) -> Int = "moonbit_uv_thread_equal"
+extern "c" fn uv_thread_equal(thread : Thread, other : Thread) -> Int32 = "moonbit_uv_thread_equal"
 
 ///|
-pub impl Eq for Thread with equal(self : Thread, other : Thread) -> Bool {
+pub impl Eq for Thread with fn equal(self : Thread, other : Thread) -> Bool {
   return uv_thread_equal(self, other) != 0
 }
 
@@ -95,17 +95,17 @@ pub fn Thread::equal(self : Thread, other : Thread) -> Bool {
 }
 
 ///|
-pub impl Share for Thread with share(self : Thread) -> Thread {
+pub impl Share for Thread with fn share(self : Thread) -> Thread {
   let other = uv_thread_make()
   uv_thread_copy(self, other)
   return other
 }
 
 ///|
-extern "c" fn uv_cpumask_size() -> Int = "moonbit_uv_cpumask_size"
+extern "c" fn uv_cpumask_size() -> Int32 = "moonbit_uv_cpumask_size"
 
 ///|
-extern "c" fn uv_thread_getcpu() -> Int = "moonbit_uv_thread_getcpu"
+extern "c" fn uv_thread_getcpu() -> Int32 = "moonbit_uv_thread_getcpu"
 
 ///|
 #owned(thread, cpumask, oldmask)
@@ -113,19 +113,19 @@ extern "c" fn uv_thread_setaffinity(
   thread : Thread,
   cpumask : CpuSet,
   oldmask : CpuSet,
-  mask_size : Int,
-) -> Int = "moonbit_uv_thread_setaffinity"
+  mask_size : Int32,
+) -> Int32 = "moonbit_uv_thread_setaffinity"
 
 ///|
 #owned(thread, cpumask)
 extern "c" fn uv_thread_getaffinity(
   thread : Thread,
   cpumask : CpuSet,
-  mask_size : Int,
-) -> Int = "moonbit_uv_thread_getaffinity"
+  mask_size : Int32,
+) -> Int32 = "moonbit_uv_thread_getaffinity"
 
 ///|
-fn cpumask_size() -> Int raise Errno {
+fn cpumask_size() -> Int32 raise Errno {
   let size = uv_cpumask_size()
   if size < 0 {
     raise Errno::of_int(size)
@@ -134,7 +134,7 @@ fn cpumask_size() -> Int raise Errno {
 }
 
 ///|
-pub fn getcpu() -> Int raise Errno {
+pub fn getcpu() -> Int32 raise Errno {
   let cpu = uv_thread_getcpu()
   if cpu < 0 {
     raise Errno::of_int(cpu)
@@ -143,7 +143,8 @@ pub fn getcpu() -> Int raise Errno {
 }
 
 ///|
-struct CpuSet(FixedArray[Byte]) derive(Eq)
+#derive(Eq)
+struct CpuSet(FixedArray[Byte])
 
 ///|
 pub fn CpuSet::new() -> CpuSet raise Errno {
@@ -152,7 +153,7 @@ pub fn CpuSet::new() -> CpuSet raise Errno {
 }
 
 ///|
-pub fn CpuSet::set(self : CpuSet, cpu : Int) -> Unit {
+pub fn CpuSet::set(self : CpuSet, cpu : Int32) -> Unit {
   let self = self.0
   self[cpu / 8] = self[cpu / 8] | (1 << (cpu % 8))
 }
@@ -167,19 +168,19 @@ pub fn CpuSet::zero(self : CpuSet) -> Unit {
 }
 
 ///|
-pub fn CpuSet::clear(self : CpuSet, cpu : Int) -> Unit {
+pub fn CpuSet::clear(self : CpuSet, cpu : Int32) -> Unit {
   let self = self.0
   self[cpu / 8] = self[cpu / 8] & Byte::lnot(1 << (cpu % 8))
 }
 
 ///|
-pub fn CpuSet::is_set(self : CpuSet, cpu : Int) -> Bool {
+pub fn CpuSet::is_set(self : CpuSet, cpu : Int32) -> Bool {
   let self = self.0
   (self[cpu / 8] & (1 << (cpu % 8))) != 0
 }
 
 ///|
-pub fn CpuSet::count(self : CpuSet) -> Int {
+pub fn CpuSet::count(self : CpuSet) -> Int32 {
   let self = self.0
   let mut count = 0
   for byte in self {
@@ -243,17 +244,17 @@ pub fn CpuSet::xor(self : CpuSet, other : CpuSet) -> CpuSet {
 }
 
 ///|
-pub impl BitAnd for CpuSet with land(self : CpuSet, other : CpuSet) -> CpuSet {
+pub impl BitAnd for CpuSet with fn land(self : CpuSet, other : CpuSet) -> CpuSet {
   return self.intersect(other)
 }
 
 ///|
-pub impl BitOr for CpuSet with lor(self : CpuSet, other : CpuSet) -> CpuSet {
+pub impl BitOr for CpuSet with fn lor(self : CpuSet, other : CpuSet) -> CpuSet {
   return self.union(other)
 }
 
 ///|
-pub impl BitXOr for CpuSet with lxor(self : CpuSet, other : CpuSet) -> CpuSet {
+pub impl BitXOr for CpuSet with fn lxor(self : CpuSet, other : CpuSet) -> CpuSet {
   return self.xor(other)
 }
 
@@ -283,7 +284,7 @@ pub fn Thread::get_affinity(self : Thread) -> CpuSet raise Errno {
 
 ///|
 #owned(thread)
-extern "c" fn uv_thread_detach(thread : Thread) -> Int = "moonbit_uv_thread_detach"
+extern "c" fn uv_thread_detach(thread : Thread) -> Int32 = "moonbit_uv_thread_detach"
 
 ///|
 pub fn Thread::detach(self : Thread) -> Unit raise Errno {
@@ -295,7 +296,7 @@ pub fn Thread::detach(self : Thread) -> Unit raise Errno {
 
 ///|
 #owned(name)
-extern "c" fn uv_thread_setname(name : Bytes) -> Int = "moonbit_uv_thread_setname"
+extern "c" fn uv_thread_setname(name : Bytes) -> Int32 = "moonbit_uv_thread_setname"
 
 ///|
 pub fn Thread::set_name(name : Bytes) -> Unit raise Errno {
@@ -310,8 +311,8 @@ pub fn Thread::set_name(name : Bytes) -> Unit raise Errno {
 extern "c" fn uv_thread_getname(
   thread : Thread,
   name : Bytes,
-  size : Int,
-) -> Int = "moonbit_uv_thread_getname"
+  size : Int32,
+) -> Int32 = "moonbit_uv_thread_getname"
 
 ///|
 pub fn Thread::get_name(self : Thread) -> Bytes raise Errno {
@@ -343,37 +344,37 @@ pub enum ThreadPriority {
 }
 
 ///|
-extern "c" fn uv_THREAD_PRIORITY_HIGHEST() -> Int = "moonbit_uv_THREAD_PRIORITY_HIGHEST"
+extern "c" fn uv_THREAD_PRIORITY_HIGHEST() -> Int32 = "moonbit_uv_THREAD_PRIORITY_HIGHEST"
 
 ///|
-extern "c" fn uv_THREAD_PRIORITY_ABOVE_NORMAL() -> Int = "moonbit_uv_THREAD_PRIORITY_ABOVE_NORMAL"
+extern "c" fn uv_THREAD_PRIORITY_ABOVE_NORMAL() -> Int32 = "moonbit_uv_THREAD_PRIORITY_ABOVE_NORMAL"
 
 ///|
-extern "c" fn uv_THREAD_PRIORITY_NORMAL() -> Int = "moonbit_uv_THREAD_PRIORITY_NORMAL"
+extern "c" fn uv_THREAD_PRIORITY_NORMAL() -> Int32 = "moonbit_uv_THREAD_PRIORITY_NORMAL"
 
 ///|
-extern "c" fn uv_THREAD_PRIORITY_BELOW_NORMAL() -> Int = "moonbit_uv_THREAD_PRIORITY_BELOW_NORMAL"
+extern "c" fn uv_THREAD_PRIORITY_BELOW_NORMAL() -> Int32 = "moonbit_uv_THREAD_PRIORITY_BELOW_NORMAL"
 
 ///|
-extern "c" fn uv_THREAD_PRIORITY_LOWEST() -> Int = "moonbit_uv_THREAD_PRIORITY_LOWEST"
+extern "c" fn uv_THREAD_PRIORITY_LOWEST() -> Int32 = "moonbit_uv_THREAD_PRIORITY_LOWEST"
 
 ///|
-let _THREAD_PRIORITY_HIGHEST : Int = uv_THREAD_PRIORITY_HIGHEST()
+let _THREAD_PRIORITY_HIGHEST : Int32 = uv_THREAD_PRIORITY_HIGHEST()
 
 ///|
-let _THREAD_PRIORITY_ABOVE_NORMAL : Int = uv_THREAD_PRIORITY_ABOVE_NORMAL()
+let _THREAD_PRIORITY_ABOVE_NORMAL : Int32 = uv_THREAD_PRIORITY_ABOVE_NORMAL()
 
 ///|
-let _THREAD_PRIORITY_NORMAL : Int = uv_THREAD_PRIORITY_NORMAL()
+let _THREAD_PRIORITY_NORMAL : Int32 = uv_THREAD_PRIORITY_NORMAL()
 
 ///|
-let _THREAD_PRIORITY_BELOW_NORMAL : Int = uv_THREAD_PRIORITY_BELOW_NORMAL()
+let _THREAD_PRIORITY_BELOW_NORMAL : Int32 = uv_THREAD_PRIORITY_BELOW_NORMAL()
 
 ///|
-let _THREAD_PRIORITY_LOWEST : Int = uv_THREAD_PRIORITY_LOWEST()
+let _THREAD_PRIORITY_LOWEST : Int32 = uv_THREAD_PRIORITY_LOWEST()
 
 ///|
-fn ThreadPriority::to_int(self : ThreadPriority) -> Int {
+fn ThreadPriority::to_int(self : ThreadPriority) -> Int32 {
   match self {
     Highest => _THREAD_PRIORITY_HIGHEST
     AboveNormal => _THREAD_PRIORITY_ABOVE_NORMAL
@@ -384,7 +385,7 @@ fn ThreadPriority::to_int(self : ThreadPriority) -> Int {
 }
 
 ///|
-fn ThreadPriority::of_int(priority : Int) -> ThreadPriority raise Errno {
+fn ThreadPriority::of_int(priority : Int32) -> ThreadPriority raise Errno {
   if priority == _THREAD_PRIORITY_HIGHEST {
     return Highest
   }
@@ -405,7 +406,7 @@ fn ThreadPriority::of_int(priority : Int) -> ThreadPriority raise Errno {
 
 ///|
 #owned(thread)
-extern "c" fn uv_thread_setpriority(thread : Thread, priority : Int) -> Int = "moonbit_uv_thread_setpriority"
+extern "c" fn uv_thread_setpriority(thread : Thread, priority : Int32) -> Int32 = "moonbit_uv_thread_setpriority"
 
 ///|
 pub fn Thread::set_priority(
@@ -422,12 +423,12 @@ pub fn Thread::set_priority(
 #owned(thread, priority)
 extern "c" fn uv_thread_getpriority(
   thread : Thread,
-  priority : FixedArray[Int],
-) -> Int = "moonbit_uv_thread_getpriority"
+  priority : FixedArray[Int32],
+) -> Int32 = "moonbit_uv_thread_getpriority"
 
 ///|
 pub fn Thread::get_priority(self : Thread) -> ThreadPriority raise Errno {
-  let priority : FixedArray[Int] = [0]
+  let priority : FixedArray[Int32] = [0]
   let status = uv_thread_getpriority(self, priority)
   if status != 0 {
     raise Errno::of_int(status)

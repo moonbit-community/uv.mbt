@@ -13,13 +13,13 @@
 // limitations under the License.
 
 ///|
-extern "c" fn uv_version_major() -> UInt = "moonbit_uv_version_major"
+extern "c" fn uv_version_major() -> UInt32 = "moonbit_uv_version_major"
 
 ///|
-extern "c" fn uv_version_minor() -> UInt = "moonbit_uv_version_minor"
+extern "c" fn uv_version_minor() -> UInt32 = "moonbit_uv_version_minor"
 
 ///|
-extern "c" fn uv_version_patch() -> UInt = "moonbit_uv_version_patch"
+extern "c" fn uv_version_patch() -> UInt32 = "moonbit_uv_version_patch"
 
 ///|
 extern "c" fn uv_version_suffix() -> @c.Pointer[Byte] = "moonbit_uv_version_suffix"
@@ -29,9 +29,9 @@ extern "c" fn uv_version_string() -> @c.Pointer[Byte] = "moonbit_uv_version_stri
 
 ///|
 struct Version {
-  major : Int
-  minor : Int
-  patch : Int
+  major : Int32
+  minor : Int32
+  patch : Int32
   suffix : Bytes
 }
 
@@ -42,7 +42,7 @@ pub fn version() -> Version {
     minor: uv_version_minor().reinterpret_as_int(),
     patch: uv_version_patch().reinterpret_as_int(),
     suffix: {
-      let buf = @buffer.new()
+      let buf = Buffer()
       let ptr = uv_version_suffix()
       for i = 0; ptr[i] != 0; i = i + 1 {
         buf.write_byte(ptr[i])
@@ -53,17 +53,17 @@ pub fn version() -> Version {
 }
 
 ///|
-pub fn Version::major(self : Version) -> Int {
+pub fn Version::major(self : Version) -> Int32 {
   self.major
 }
 
 ///|
-pub fn Version::minor(self : Version) -> Int {
+pub fn Version::minor(self : Version) -> Int32 {
   self.minor
 }
 
 ///|
-pub fn Version::patch(self : Version) -> Int {
+pub fn Version::patch(self : Version) -> Int32 {
   self.patch
 }
 
@@ -75,7 +75,7 @@ pub fn Version::suffix(self : Version) -> Bytes {
 ///|
 pub fn Version::to_bytes(_ : Version) -> Bytes {
   let ptr = uv_version_string()
-  let buffer = @buffer.new()
+  let buffer = Buffer()
   for i = 0; ptr[i] != 0; i = i + 1 {
     buffer.write_byte(ptr[i])
   }

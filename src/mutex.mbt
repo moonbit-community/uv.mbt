@@ -20,7 +20,7 @@ extern "c" fn uv_mutex_make() -> Mutex = "moonbit_uv_mutex_make"
 
 ///|
 #owned(mutex)
-extern "c" fn uv_mutex_init(mutex : Mutex) -> Int = "moonbit_uv_mutex_init"
+extern "c" fn uv_mutex_init(mutex : Mutex) -> Int32 = "moonbit_uv_mutex_init"
 
 ///|
 pub fn Mutex::new() -> Mutex raise Errno {
@@ -42,7 +42,7 @@ extern "c" fn uv_mutex_lock(mutex : Mutex) = "moonbit_uv_mutex_lock"
 
 ///|
 #owned(mutex)
-extern "c" fn uv_mutex_trylock(mutex : Mutex) -> Int = "moonbit_uv_mutex_trylock"
+extern "c" fn uv_mutex_trylock(mutex : Mutex) -> Int32 = "moonbit_uv_mutex_trylock"
 
 ///|
 #owned(mutex)
@@ -109,11 +109,11 @@ pub fn Mutex::unlock(self : Mutex) -> Unit {
 /// trait to create a new MoonBit object pointing to the same shared payload,
 /// incrementing the ARC safely.
 pub trait Share {
-  share(Self) -> Self
+  fn share(Self) -> Self
 }
 
 ///|
-pub impl Share for Mutex with share(self : Mutex) -> Mutex {
+pub impl Share for Mutex with fn share(self : Mutex) -> Mutex {
   let other = uv_mutex_make()
   uv_mutex_copy(self, other)
   return other

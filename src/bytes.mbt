@@ -14,10 +14,10 @@
 
 ///|
 #borrow(bytes)
-extern "c" fn bytes_shrink(bytes : Bytes, length : Int) = "moonbit_uv_bytes_shrink"
+extern "c" fn bytes_shrink(bytes : Bytes, length : Int32) = "moonbit_uv_bytes_shrink"
 
 ///|
-fn Bytes::shrink(self : Bytes, length : Int) -> Unit {
-  guard length >= 0 && length <= self.length()
+fn Bytes::shrink(self : Bytes, length : Int32) -> Unit {
+  guard! length >= 0 && length <= self.length()
   bytes_shrink(self, length)
 }

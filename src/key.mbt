@@ -20,7 +20,7 @@ extern "c" fn uv_key_make() -> Key = "moonbit_uv_key_make"
 
 ///|
 #owned(key)
-extern "c" fn uv_key_create(key : Key) -> Int = "moonbit_uv_key_create"
+extern "c" fn uv_key_create(key : Key) -> Int32 = "moonbit_uv_key_create"
 
 ///|
 pub fn Key::new() -> Key raise Errno {

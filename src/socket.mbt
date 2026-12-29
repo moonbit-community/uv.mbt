@@ -16,7 +16,7 @@
 struct SockaddrIn(Bytes)
 
 ///|
-pub impl ToJson for SockaddrIn with to_json(self : SockaddrIn) -> Json {
+pub impl ToJson for SockaddrIn with fn to_json(self : SockaddrIn) -> Json {
   { "addr": self.addr(), "port": self.port() }
 }
 
@@ -25,7 +25,7 @@ extern "c" fn uv_sockaddr_in_make() -> SockaddrIn = "moonbit_uv_sockaddr_in_make
 
 ///|
 #borrow(addr)
-extern "c" fn uv_sockaddr_in_port(addr : SockaddrIn) -> UInt = "moonbit_uv_sockaddr_in_port"
+extern "c" fn uv_sockaddr_in_port(addr : SockaddrIn) -> UInt32 = "moonbit_uv_sockaddr_in_port"
 
 ///|
 pub fn SockaddrIn::port(self : SockaddrIn) -> UInt16 {
@@ -33,19 +33,19 @@ pub fn SockaddrIn::port(self : SockaddrIn) -> UInt16 {
 }
 
 ///|
-extern "c" fn uv_INET_ADDRSTRLEN() -> Int = "moonbit_uv_INET_ADDRSTRLEN"
+extern "c" fn uv_INET_ADDRSTRLEN() -> Int32 = "moonbit_uv_INET_ADDRSTRLEN"
 
 ///|
-extern "c" fn uv_INET6_ADDRSTRLEN() -> Int = "moonbit_uv_INET6_ADDRSTRLEN"
+extern "c" fn uv_INET6_ADDRSTRLEN() -> Int32 = "moonbit_uv_INET6_ADDRSTRLEN"
 
 ///|
-let _INET_ADDRSTRLEN : Int = uv_INET_ADDRSTRLEN()
+let _INET_ADDRSTRLEN : Int32 = uv_INET_ADDRSTRLEN()
 
 ///|
-let _INET6_ADDRSTRLEN : Int = uv_INET6_ADDRSTRLEN()
+let _INET6_ADDRSTRLEN : Int32 = uv_INET6_ADDRSTRLEN()
 
 ///|
-struct InAddr(UInt)
+struct InAddr(UInt32)
 
 ///|
 pub extern "c" fn InAddr::new(
@@ -60,7 +60,7 @@ pub extern "c" fn InAddr::to_bytes(self : InAddr) -> Bytes = "moonbit_uv_in_addr
 
 ///|
 #borrow(addr)
-extern "c" fn uv_sockaddr_in_addr(addr : SockaddrIn) -> UInt = "moonbit_uv_sockaddr_in_addr"
+extern "c" fn uv_sockaddr_in_addr(addr : SockaddrIn) -> UInt32 = "moonbit_uv_sockaddr_in_addr"
 
 ///|
 pub fn SockaddrIn::addr(self : SockaddrIn) -> InAddr {
@@ -69,7 +69,7 @@ pub fn SockaddrIn::addr(self : SockaddrIn) -> InAddr {
 
 ///|
 #borrow(src, dst)
-extern "c" fn uv_in_addr_ntop(src : UInt, dst : FixedArray[Byte]) -> Int = "moonbit_uv_in_addr_ntop"
+extern "c" fn uv_in_addr_ntop(src : UInt32, dst : FixedArray[Byte]) -> Int32 = "moonbit_uv_in_addr_ntop"
 
 ///|
 pub fn InAddr::ntop(self : InAddr) -> Bytes raise Errno {
@@ -91,19 +91,19 @@ pub fn InAddr::ntop(self : InAddr) -> Bytes raise Errno {
 }
 
 ///|
-pub impl ToJson for InAddr with to_json(self : InAddr) -> Json {
-  wtf8_to_string(self.ntop()).to_json() catch {
-    _ => self.to_bytes().to_array().to_json()
+pub impl ToJson for InAddr with fn to_json(self : InAddr) -> Json {
+  ToJson::to_json(wtf8_to_string(self.ntop())) catch {
+    _ => ToJson::to_json(self.to_bytes().to_array())
   }
 }
 
 ///|
 #borrow(src, dst)
-extern "c" fn uv_in_addr_pton(src : Bytes, dst : Ref[InAddr]) -> Int = "moonbit_uv_in_addr_pton"
+extern "c" fn uv_in_addr_pton(src : Bytes, dst : Ref[InAddr]) -> Int32 = "moonbit_uv_in_addr_pton"
 
 ///|
 pub fn InAddr::pton(src : Bytes) -> InAddr raise Errno {
-  let dst = Ref::new(InAddr(0))
+  let dst = Ref(InAddr(0))
   let status = uv_in_addr_pton(src, dst)
   if status < 0 {
     raise Errno::of_int(status)
@@ -113,7 +113,7 @@ pub fn InAddr::pton(src : Bytes) -> InAddr raise Errno {
 
 ///|
 #borrow(addr)
-extern "c" fn uv_sockaddr_in6_port(addr : SockaddrIn6) -> UInt = "moonbit_uv_sockaddr_in6_port"
+extern "c" fn uv_sockaddr_in6_port(addr : SockaddrIn6) -> UInt32 = "moonbit_uv_sockaddr_in6_port"
 
 ///|
 pub fn SockaddrIn6::port(self : SockaddrIn6) -> UInt16 {
@@ -122,7 +122,7 @@ pub fn SockaddrIn6::port(self : SockaddrIn6) -> UInt16 {
 
 ///|
 #borrow(addr)
-extern "c" fn uv_sockaddr_in6_scope_id(addr : SockaddrIn6) -> UInt = "moonbit_uv_sockaddr_in6_scope_id"
+extern "c" fn uv_sockaddr_in6_scope_id(addr : SockaddrIn6) -> UInt32 = "moonbit_uv_sockaddr_in6_scope_id"
 
 ///|
 pub fn SockaddrIn6::scope_id(self : SockaddrIn6) -> IfIndex {
@@ -156,9 +156,9 @@ pub extern "c" fn In6Addr::new(
 pub extern "c" fn In6Addr::to_bytes(self : In6Addr) -> Bytes = "moonbit_uv_in6_addr_to_bytes"
 
 ///|
-pub impl ToJson for In6Addr with to_json(self : In6Addr) -> Json {
-  wtf8_to_string(self.ntop()).to_json() catch {
-    _ => self.to_bytes().to_array().to_json()
+pub impl ToJson for In6Addr with fn to_json(self : In6Addr) -> Json {
+  ToJson::to_json(wtf8_to_string(self.ntop())) catch {
+    _ => ToJson::to_json(self.to_bytes().to_array())
   }
 }
 
@@ -173,11 +173,11 @@ pub fn SockaddrIn6::addr(self : SockaddrIn6) -> In6Addr {
 
 ///|
 #borrow(src, dst)
-extern "c" fn uv_in6_addr_ntop(src : In6Addr, dst : FixedArray[Byte]) -> Int = "moonbit_uv_in6_addr_ntop"
+extern "c" fn uv_in6_addr_ntop(src : In6Addr, dst : FixedArray[Byte]) -> Int32 = "moonbit_uv_in6_addr_ntop"
 
 ///|
 #borrow(src, dst)
-extern "c" fn uv_in6_addr_pton(src : Bytes, dst : Ref[In6Addr]) -> Int = "moonbit_uv_in6_addr_pton"
+extern "c" fn uv_in6_addr_pton(src : Bytes, dst : Ref[In6Addr]) -> Int32 = "moonbit_uv_in6_addr_pton"
 
 ///|
 pub fn In6Addr::ntop(self : In6Addr) -> Bytes raise Errno {
@@ -198,7 +198,7 @@ pub fn In6Addr::ntop(self : In6Addr) -> Bytes raise Errno {
 
 ///|
 pub fn In6Addr::pton(src : Bytes) -> In6Addr raise Errno {
-  let dst = Ref::new(In6Addr(0, 0))
+  let dst = Ref(In6Addr(0, 0))
   let status = uv_in6_addr_pton(src, dst)
   if status < 0 {
     raise Errno::of_int(status)
@@ -210,7 +210,7 @@ pub fn In6Addr::pton(src : Bytes) -> In6Addr raise Errno {
 struct SockaddrIn6(Bytes)
 
 ///|
-pub impl ToJson for SockaddrIn6 with to_json(self : SockaddrIn6) -> Json {
+pub impl ToJson for SockaddrIn6 with fn to_json(self : SockaddrIn6) -> Json {
   { "addr": self.addr(), "port": self.port(), "scope_id": self.scope_id() }
 }
 
@@ -225,14 +225,14 @@ extern "c" fn uv_sockaddr_make() -> Sockaddr = "moonbit_uv_sockaddr_make"
 
 ///|
 #borrow(addr)
-extern "c" fn uv_sockaddr_family(addr : Sockaddr) -> Int = "moonbit_uv_sockaddr_family"
+extern "c" fn uv_sockaddr_family(addr : Sockaddr) -> Int32 = "moonbit_uv_sockaddr_family"
 
 ///|
-pub impl ToJson for Sockaddr with to_json(self : Sockaddr) -> Json {
-  if SockaddrIn::of_sockaddr(self) is Some(self) {
-    self.to_json()
-  } else if SockaddrIn6::of_sockaddr(self) is Some(self) {
-    self.to_json()
+pub impl ToJson for Sockaddr with fn to_json(self : Sockaddr) -> Json {
+  if (ToSockaddr::of_sockaddr(self) : SockaddrIn?) is Some(self) {
+    ToJson::to_json(self)
+  } else if (ToSockaddr::of_sockaddr(self) : SockaddrIn6?) is Some(self) {
+    ToJson::to_json(self)
   } else {
     { "family": uv_sockaddr_family(self) }
   }
@@ -240,24 +240,24 @@ pub impl ToJson for Sockaddr with to_json(self : Sockaddr) -> Json {
 
 ///|
 pub trait ToSockaddr: ToJson {
-  to_sockaddr(self : Self) -> Sockaddr
-  of_sockaddr(self : Sockaddr) -> Self?
-  ip_name(self : Self) -> Bytes raise Errno
+  fn to_sockaddr(self : Self) -> Sockaddr
+  fn of_sockaddr(self : Sockaddr) -> Self?
+  fn ip_name(self : Self) -> Bytes raise Errno
 }
 
 ///|
-pub impl ToSockaddr for Sockaddr with to_sockaddr(self : Sockaddr) -> Sockaddr = "%identity"
+pub impl ToSockaddr for Sockaddr with fn to_sockaddr(self : Sockaddr) -> Sockaddr = "%identity"
 
 ///|
-pub impl ToSockaddr for Sockaddr with of_sockaddr(self : Sockaddr) -> Sockaddr? {
+pub impl ToSockaddr for Sockaddr with fn of_sockaddr(self : Sockaddr) -> Sockaddr? {
   Some(self)
 }
 
 ///|
-pub impl ToSockaddr for SockaddrIn with to_sockaddr(addr : SockaddrIn) -> Sockaddr = "%identity"
+pub impl ToSockaddr for SockaddrIn with fn to_sockaddr(addr : SockaddrIn) -> Sockaddr = "%identity"
 
 ///|
-pub impl ToSockaddr for SockaddrIn with of_sockaddr(addr : Sockaddr) -> SockaddrIn? {
+pub impl ToSockaddr for SockaddrIn with fn of_sockaddr(addr : Sockaddr) -> SockaddrIn? {
   if uv_sockaddr_family(addr) == _AF_INET {
     Some(addr.0)
   } else {
@@ -266,10 +266,10 @@ pub impl ToSockaddr for SockaddrIn with of_sockaddr(addr : Sockaddr) -> Sockaddr
 }
 
 ///|
-pub impl ToSockaddr for SockaddrIn6 with to_sockaddr(addr : SockaddrIn6) -> Sockaddr = "%identity"
+pub impl ToSockaddr for SockaddrIn6 with fn to_sockaddr(addr : SockaddrIn6) -> Sockaddr = "%identity"
 
 ///|
-pub impl ToSockaddr for SockaddrIn6 with of_sockaddr(addr : Sockaddr) -> SockaddrIn6? {
+pub impl ToSockaddr for SockaddrIn6 with fn of_sockaddr(addr : Sockaddr) -> SockaddrIn6? {
   if uv_sockaddr_family(addr) == _AF_INET6 {
     Some(addr.0)
   } else {
@@ -306,25 +306,25 @@ pub fn SockType::datagram() -> SockType {
 }
 
 ///|
-extern "c" fn uv_SOCK_STREAM() -> Int = "moonbit_uv_SOCK_STREAM"
+extern "c" fn uv_SOCK_STREAM() -> Int32 = "moonbit_uv_SOCK_STREAM"
 
 ///|
-let _SOCK_STREAM : Int = uv_SOCK_STREAM()
+let _SOCK_STREAM : Int32 = uv_SOCK_STREAM()
 
 ///|
-extern "c" fn uv_SOCK_DGRAM() -> Int = "moonbit_uv_SOCK_DGRAM"
+extern "c" fn uv_SOCK_DGRAM() -> Int32 = "moonbit_uv_SOCK_DGRAM"
 
 ///|
-let _SOCK_DGRAM : Int = uv_SOCK_DGRAM()
+let _SOCK_DGRAM : Int32 = uv_SOCK_DGRAM()
 
 ///|
-extern "c" fn uv_SOCK_RAW() -> Int = "moonbit_uv_SOCK_RAW"
+extern "c" fn uv_SOCK_RAW() -> Int32 = "moonbit_uv_SOCK_RAW"
 
 ///|
-let _SOCK_RAW : Int = uv_SOCK_RAW()
+let _SOCK_RAW : Int32 = uv_SOCK_RAW()
 
 ///|
-fn SockType::of_int(self : Int) -> SockType raise Errno {
+fn SockType::of_int(self : Int32) -> SockType raise Errno {
   if self == _SOCK_STREAM {
     return Stream
   }
@@ -338,7 +338,7 @@ fn SockType::of_int(self : Int) -> SockType raise Errno {
 }
 
 ///|
-fn SockType::to_int(self : SockType) -> Int {
+fn SockType::to_int(self : SockType) -> Int32 {
   match self {
     Stream => _SOCK_STREAM
     Raw => _SOCK_RAW
@@ -354,23 +354,23 @@ extern "c" fn uv_os_sock_make() -> OsSock = "moonbit_uv_os_sock_make"
 
 ///|
 #borrow(sock)
-extern "c" fn uv_os_sock_to_int(sock : OsSock) -> Int = "moonbit_uv_os_sock_to_int"
+extern "c" fn uv_os_sock_to_int(sock : OsSock) -> Int32 = "moonbit_uv_os_sock_to_int"
 
 ///|
-pub fn OsSock::to_int(self : OsSock) -> Int {
+pub fn OsSock::to_int(self : OsSock) -> Int32 {
   uv_os_sock_to_int(self)
 }
 
 ///|
 #owned(sock0, sock1)
 extern "c" fn uv_socketpair(
-  type_ : Int,
-  protocol : Int,
+  type_ : Int32,
+  protocol : Int32,
   sock0 : OsSock,
-  flags0 : Int,
+  flags0 : Int32,
   sock1 : OsSock,
-  flags1 : Int,
-) -> Int = "moonbit_uv_socketpair"
+  flags1 : Int32,
+) -> Int32 = "moonbit_uv_socketpair"
 
 ///|
 pub fn socketpair(

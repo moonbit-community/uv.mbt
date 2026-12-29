@@ -13,14 +13,14 @@
 // limitations under the License.
 
 ///|
-pub impl ToSockaddr for Sockaddr with ip_name(self : Sockaddr) -> Bytes raise Errno {
-  let self = self.to_sockaddr()
+pub impl ToSockaddr for Sockaddr with fn ip_name(self : Sockaddr) -> Bytes raise Errno {
+  let self = ToSockaddr::to_sockaddr(self)
   let bytes = Bytes::make(_IF_NAMESIZE, 0)
   let status = uv_ip_name(self, bytes)
   if status < 0 {
     raise Errno::of_int(status)
   }
-  let buffer = @buffer.new()
+  let buffer = Buffer()
   for i = 0; bytes[i] != 0; i = i + 1 {
     buffer.write_byte(bytes[i])
   }
@@ -29,7 +29,7 @@ pub impl ToSockaddr for Sockaddr with ip_name(self : Sockaddr) -> Bytes raise Er
 
 ///|
 #borrow(ip, addr)
-extern "c" fn uv_ip4_addr(ip : Bytes, port : Int, addr : SockaddrIn) -> Int = "moonbit_uv_ip4_addr"
+extern "c" fn uv_ip4_addr(ip : Bytes, port : Int32, addr : SockaddrIn) -> Int32 = "moonbit_uv_ip4_addr"
 
 ///|
 /// Creates an IPv4 socket address structure from an IP address and port number.
@@ -49,7 +49,7 @@ extern "c" fn uv_ip4_addr(ip : Bytes, port : Int, addr : SockaddrIn) -> Int = "m
 /// let addr = @uv.ip4_addr("127.0.0.1", 8080)
 /// println(addr.ip_name())
 /// ```
-pub fn ip4_addr(ip : Bytes, port : Int) -> SockaddrIn raise Errno {
+pub fn ip4_addr(ip : Bytes, port : Int32) -> SockaddrIn raise Errno {
   let addr = uv_sockaddr_in_make()
   let status = uv_ip4_addr(ip, port, addr)
   if status < 0 {
@@ -60,16 +60,16 @@ pub fn ip4_addr(ip : Bytes, port : Int) -> SockaddrIn raise Errno {
 
 ///|
 #borrow(addr, dst)
-extern "c" fn uv_ip4_name(addr : SockaddrIn, dst : Bytes) -> Int = "moonbit_uv_ip4_name"
+extern "c" fn uv_ip4_name(addr : SockaddrIn, dst : Bytes) -> Int32 = "moonbit_uv_ip4_name"
 
 ///|
-pub impl ToSockaddr for SockaddrIn with ip_name(self : SockaddrIn) -> Bytes raise Errno {
+pub impl ToSockaddr for SockaddrIn with fn ip_name(self : SockaddrIn) -> Bytes raise Errno {
   let bytes = Bytes::make(_IF_NAMESIZE, 0)
   let status = uv_ip4_name(self, bytes)
   if status < 0 {
     raise Errno::of_int(status)
   }
-  let buffer = @buffer.new()
+  let buffer = Buffer()
   for i = 0; bytes[i] != 0; i = i + 1 {
     buffer.write_byte(bytes[i])
   }
@@ -78,10 +78,14 @@ pub impl ToSockaddr for SockaddrIn with ip_name(self : SockaddrIn) -> Bytes rais
 
 ///|
 #borrow(ip, addr)
-extern "c" fn uv_ip6_addr(ip : Bytes, port : Int, addr : SockaddrIn6) -> Int = "moonbit_uv_ip6_addr"
+extern "c" fn uv_ip6_addr(
+  ip : Bytes,
+  port : Int32,
+  addr : SockaddrIn6,
+) -> Int32 = "moonbit_uv_ip6_addr"
 
 ///|
-pub fn ip6_addr(ip : Bytes, port : Int) -> SockaddrIn6 raise Errno {
+pub fn ip6_addr(ip : Bytes, port : Int32) -> SockaddrIn6 raise Errno {
   let addr = uv_sockaddr_in6_make()
   let status = uv_ip6_addr(ip, port, addr)
   if status < 0 {
@@ -92,16 +96,16 @@ pub fn ip6_addr(ip : Bytes, port : Int) -> SockaddrIn6 raise Errno {
 
 ///|
 #borrow(addr, dst)
-extern "c" fn uv_ip6_name(addr : SockaddrIn6, dst : Bytes) -> Int = "moonbit_uv_ip6_name"
+extern "c" fn uv_ip6_name(addr : SockaddrIn6, dst : Bytes) -> Int32 = "moonbit_uv_ip6_name"
 
 ///|
-pub impl ToSockaddr for SockaddrIn6 with ip_name(self : SockaddrIn6) -> Bytes raise Errno {
+pub impl ToSockaddr for SockaddrIn6 with fn ip_name(self : SockaddrIn6) -> Bytes raise Errno {
   let bytes = Bytes::make(_IF_NAMESIZE, 0)
   let status = uv_ip6_name(self, bytes)
   if status < 0 {
     raise Errno::of_int(status)
   }
-  let buffer = @buffer.new()
+  let buffer = Buffer()
   for i = 0; bytes[i] != 0; i = i + 1 {
     buffer.write_byte(bytes[i])
   }
@@ -125,25 +129,25 @@ pub fn Protocol::udp() -> Protocol {
 }
 
 ///|
-extern "c" fn uv_IPPROTO_UDP() -> Int = "moonbit_uv_IPPROTO_UDP"
+extern "c" fn uv_IPPROTO_UDP() -> Int32 = "moonbit_uv_IPPROTO_UDP"
 
 ///|
-let _IPPROTO_UDP : Int = uv_IPPROTO_UDP()
+let _IPPROTO_UDP : Int32 = uv_IPPROTO_UDP()
 
 ///|
-extern "c" fn uv_IPPROTO_TCP() -> Int = "moonbit_uv_IPPROTO_TCP"
+extern "c" fn uv_IPPROTO_TCP() -> Int32 = "moonbit_uv_IPPROTO_TCP"
 
 ///|
-let _IPPROTO_TCP : Int = uv_IPPROTO_TCP()
+let _IPPROTO_TCP : Int32 = uv_IPPROTO_TCP()
 
 ///|
-extern "c" fn uv_IPPROTO_IP() -> Int = "moonbit_uv_IPPROTO_IP"
+extern "c" fn uv_IPPROTO_IP() -> Int32 = "moonbit_uv_IPPROTO_IP"
 
 ///|
-let _IPPROTO_IP : Int = uv_IPPROTO_IP()
+let _IPPROTO_IP : Int32 = uv_IPPROTO_IP()
 
 ///|
-fn Protocol::of_int(self : Int) -> Protocol raise Errno {
+fn Protocol::of_int(self : Int32) -> Protocol raise Errno {
   if self == _IPPROTO_TCP {
     return Tcp
   }
@@ -154,7 +158,7 @@ fn Protocol::of_int(self : Int) -> Protocol raise Errno {
 }
 
 ///|
-fn Protocol::to_int(self : Protocol) -> Int {
+fn Protocol::to_int(self : Protocol) -> Int32 {
   match self {
     Tcp => _IPPROTO_TCP
     Udp => _IPPROTO_UDP
@@ -163,4 +167,4 @@ fn Protocol::to_int(self : Protocol) -> Int {
 
 ///|
 #borrow(src, dst)
-extern "c" fn uv_ip_name(src : Sockaddr, dst : Bytes) -> Int = "moonbit_uv_ip_name"
+extern "c" fn uv_ip_name(src : Sockaddr, dst : Bytes) -> Int32 = "moonbit_uv_ip_name"
